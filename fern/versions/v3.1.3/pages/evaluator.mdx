@@ -132,293 +132,33 @@ Substitute any pod that has this command and meets your organization’s securit
 
 ## Configure NeMo Evaluator
 
-The following table shows more information about the commonly modified fields for the NeMo Data Store custom resource.
+### Deployment settings
 
-<table>
-<thead>
-<tr>
-<th>
-
-Field
-
-</th>
-<th>
-
-Description
-
-</th>
-<th>
-
-Default Value
-
-</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>
-
-`spec.annotations`
-
-</td>
-<td>
+<ParamField path="spec.annotations">
 
 Specifies to add the user-supplied annotations to the pod.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.argoWorkFlows.endpoint` (required)
-
-</td>
-<td>
-
-Specifies the endpoint for the ArgoWorkflow.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.argoWorkFlows.serviceAccount` (required)
-
-</td>
-<td>
-
-Specifies the [ServiceAccount](https://kubernetes.io/docs/concepts/security/service-accounts/) for the ArgoWorkflow.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.consoleLogLevel`
-
-</td>
-<td>
-
-Specifies an ENUM for console logs. Values include `INFO`, `DEBUG`.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.databaseConfig.credentials.passwordKey` (required)
-
-</td>
-<td>
-
-Specifies the name of the password key in the database credentials secret.
-
-</td>
-<td>
-
-`password`
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.databaseConfig.credentials.secretName` (required)
-
-</td>
-<td>
-
-Specifies the secret name of the secret for the database credentials secret.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.databaseConfig.credentials.user` (required)
-
-</td>
-<td>
-
-Specifies the non-root database username.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.databaseConfig.databaseName` (required)
-
-</td>
-<td>
-
-Specifies the database name.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.databaseConfig.host` (required)
-
-</td>
-<td>
-
-Specifies the hostname of the database.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.databaseConfig.port` (required)
-
-</td>
-<td>
-
-Specifies the port where the database is reachable.
-
-</td>
-<td>
-
-`5432`
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.datastore.endpoint` (required)
-
-</td>
-<td>
-
-Specifies NeMo Data Store endpoint.
-Read [Managing NeMo Data Store](/data-store) for details on configuring and deploying a NeMo Data Store to your cluster.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.enableValidation`
-
-</td>
-<td>
+<ParamField path="spec.enableValidation">
 
 When set to `true`, the NeMo Evaluator validation jobs are run.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.entity.endpoint` (required)
-
-</td>
-<td>
-
-Specifies NeMo Entity endpoint.
-Read [Managing NeMo Entity Store](/entity-store) for details on configuring and deploying a NeMo Entity Store to your cluster.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.env`
-
-</td>
-<td>
+<ParamField path="spec.env">
 
 Specifies any environment variables.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.evalLogLevel`
-
-</td>
-<td>
-
-Specifies the Evaluator log level. Values include `INFO` and `DEBUG`.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.evaluationImages` (required)
-
-</td>
-<td>
+<ParamField path="spec.evaluationImages" required={true}>
 
 Specifies the external images used for evaluation.
 Refer to the [NeMo Evaluation Flows documentation](https://docs.nvidia.com/nemo/microservices/latest/evaluate/flows/index.html) for details on these images.
@@ -434,95 +174,118 @@ evaluationImages:
   rag: "nvcr.io/nvidia/nemo-microservices/eval-tool-benchmark-rag:0.12.5"
 ```
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
+<ParamField path="spec.groupID">
 
-`spec.expose`
+Specifies the group for the pods.
+This value is used to set the security context of the pod in the `runAsGroup` and `fsGroup` fields.
 
-</td>
-<td>
+**Default** `2000`
+
+</ParamField>
+
+<ParamField path="spec.image">
+
+Specifies repository, tag, pull policy, and pull secret for the container image.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.labels">
+
+Specifies user-supplied labels to add to resources that the Operator creates for the NeMo Evaluator.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.replicas">
+
+Specifies the number of replicas to have on the cluster.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.resources.requests">
+
+Specifies the memory and CPU request.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.resources.limits">
+
+Specifies the memory and CPU limits.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.tolerations">
+
+Specifies the tolerations for the pods.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.userID">
+
+Specifies the user ID for the pod.
+This value is used to set the security context of the pod in the `runAsUser` fields.
+
+**Default** `1000`
+
+</ParamField>
+
+### Service exposure
+
+<ParamField path="spec.expose">
 
 Specifies attributes to expose a service for this NeMo microservice.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.ingress.enabled` **Deprecated.**
-
-</td>
-<td>
+<ParamField path="spec.expose.ingress.enabled" deprecated={true}>
 
 Use `spec.expose.router` to define ingress setup instead.
 
 When set to `true`, the Operator creates a Kubernetes Ingress resource for the NeMo Evaluator.
 Specify the ingress specification in the `spec.expose.ingress.spec` field.
 
-</td>
-<td>
+**Default** `false`
 
-`false`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.router`
-
-</td>
-<td>
+<ParamField path="spec.expose.router">
 
 Configures routing for the NeMo Evaluator using either Ingress or [Gateway API](https://gateway-api.sigs.k8s.io/) resources.
 Use this field to expose the service through an ingress controller or gateway.
 The router generates hostnames in the format `<resourceName>.<namespace>.<hostDomainName>`.
 Refer to the router subfields below for configuration options.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.router.annotations`
-
-</td>
-<td>
+<ParamField path="spec.expose.router.annotations">
 
 Specifies annotations to add to the router resources (Ingress or HTTPRoute).
 Common use cases include SSL redirects, rate limiting, or gateway metadata.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.router.gateway`
-
-</td>
-<td>
+<ParamField path="spec.expose.router.gateway">
 
 Configures [Gateway API](https://gateway-api.sigs.k8s.io/) routing for the NeMo Evaluator.
 When specified, the Operator creates HTTPRoute resources that reference the specified gateway.
@@ -530,522 +293,293 @@ This field cannot be used at the same time as `spec.expose.router.ingress`.
 Before configuring a gateway router, Gateway API CRDs must be installed and a Gateway resource must exist.
 NeMo microservices support HTTP routes only, `spec.expose.router.gateway.grpcRoutesEnabled` is not supported.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.router.gateway.httpRoutesEnabled`
-
-</td>
-<td>
+<ParamField path="spec.expose.router.gateway.httpRoutesEnabled">
 
 When set to `true`, the Operator creates an HTTPRoute resource for the NeMo Evaluator.
 The HTTPRoute matches requests with path prefix `/` and routes them to the service.
 
-</td>
-<td>
+**Default** `true`
 
-`true`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.router.gateway.name`
-
-</td>
-<td>
+<ParamField path="spec.expose.router.gateway.name">
 
 Specifies the name of the Gateway resource to attach the routes to.
 Required when using `spec.expose.router.gateway`.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.router.gateway.namespace`
-
-</td>
-<td>
+<ParamField path="spec.expose.router.gateway.namespace">
 
 Specifies the namespace where the Gateway resource is located.
 Required when using `spec.expose.router.gateway`.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.router.hostDomainName`
-
-</td>
-<td>
+<ParamField path="spec.expose.router.hostDomainName">
 
 Specifies the base domain name of the hostname matched by the router.
 Required when using `spec.expose.router`.
 The Operator constructs the full hostname as: `<resourceName>.<namespace>.<hostDomainName>`.
 Must be a valid DNS domain name.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.router.ingress`
-
-</td>
-<td>
+<ParamField path="spec.expose.router.ingress">
 
 Configures Ingress-based routing for the NeMo Evaluator.
 When specified, the Operator creates a Kubernetes Ingress resource.
 Cannot be used with `spec.expose.router.gateway`.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.router.ingress.ingressClass`
-
-</td>
-<td>
+<ParamField path="spec.expose.router.ingress.ingressClass">
 
 Specifies the ingress class name to use for the created Kubernetes Ingress resource.
 Required when using `spec.expose.router.ingress`.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.router.ingress.tlsSecretName`
-
-</td>
-<td>
+<ParamField path="spec.expose.router.ingress.tlsSecretName">
 
 Specifies the name of a Kubernetes Secret containing TLS certificate and key for HTTPS termination.
 The secret must be of type `kubernetes.io/tls` and contain `tls.crt` and `tls.key` fields.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.service.annotations`
-
-</td>
-<td>
+<ParamField path="spec.expose.service.annotations">
 
 Specifies annotations to add to the Kubernetes Service resource created for the NeMo Evaluator.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.service.labels`
-
-</td>
-<td>
+<ParamField path="spec.expose.service.labels">
 
 Specifies labels to add to the Kubernetes Service resource created for the NeMo Evaluator.
 Operator-generated labels and values from `spec.labels` take precedence when the same key is also present in this field.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.service.port`
-
-</td>
-<td>
+<ParamField path="spec.expose.service.port">
 
 Specifies the network port number for the NeMo Evaluator microservice.
 
-</td>
-<td>
+**Default** `8000`
 
-`8000`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.service.type`
-
-</td>
-<td>
+<ParamField path="spec.expose.service.type">
 
 Specifies the Kubernetes [service type](https://kubernetes.io/docs/concepts/services-networking/service/#publishing-services-service-types) to create for the NeMo microservice.
 
-</td>
-<td>
+**Default** `ClusterIP`
 
-`ClusterIP`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
+### Database and storage
 
-`spec.groupID`
+<ParamField path="spec.databaseConfig.credentials.passwordKey" required={true}>
 
-</td>
-<td>
+Specifies the name of the password key in the database credentials secret.
 
-Specifies the group for the pods.
-This value is used to set the security context of the pod in the `runAsGroup` and `fsGroup` fields.
+**Default** `password`
 
-</td>
-<td>
+</ParamField>
 
-`2000`
+<ParamField path="spec.databaseConfig.credentials.secretName" required={true}>
 
-</td>
-</tr>
-<tr>
-<td>
+Specifies the secret name of the secret for the database credentials secret.
 
-`spec.image`
+**Default** None
 
-</td>
-<td>
+</ParamField>
 
-Specifies repository, tag, pull policy, and pull secret for the container image.
+<ParamField path="spec.databaseConfig.credentials.user" required={true}>
 
-</td>
-<td>
+Specifies the non-root database username.
 
-None
+**Default** None
 
-</td>
-</tr>
-<tr>
-<td>
+</ParamField>
 
-`spec.labels`
+<ParamField path="spec.databaseConfig.databaseName" required={true}>
 
-</td>
-<td>
+Specifies the database name.
 
-Specifies user-supplied labels to add to resources that the Operator creates for the NeMo Evaluator.
+**Default** None
 
-</td>
-<td>
+</ParamField>
 
-None
+<ParamField path="spec.databaseConfig.host" required={true}>
 
-</td>
-</tr>
-<tr>
-<td>
+Specifies the hostname of the database.
 
-`spec.logHandlers`
+**Default** None
 
-</td>
-<td>
+</ParamField>
+
+<ParamField path="spec.databaseConfig.port" required={true}>
+
+Specifies the port where the database is reachable.
+
+**Default** `5432`
+
+</ParamField>
+
+<ParamField path="spec.vectorDB.endpoint" required={true}>
+
+Specifies the vector database endpoint.
+
+**Default** None
+
+</ParamField>
+
+### Logging, metrics, and tracing
+
+<ParamField path="spec.consoleLogLevel">
+
+Specifies an ENUM for console logs. Values include `INFO`, `DEBUG`.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.evalLogLevel">
+
+Specifies the Evaluator log level. Values include `INFO` and `DEBUG`.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.logHandlers">
 
 Specifies the log sink handlers. Values include `console` or `file`.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.metrics.enabled`
-
-</td>
-<td>
+<ParamField path="spec.metrics.enabled">
 
 When set to `true`, the Operator configures a Prometheus service monitor for the service.
 Specify the service monitor specification in the `spec.metrics.serviceMonitor` field. Refer to the [Observability](/observability) page for more details.
 
-</td>
-<td>
+**Default** `false`
 
-`false`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.otel.disableLogging`
-
-</td>
-<td>
+<ParamField path="spec.otel.disableLogging">
 
 When set to `true`, OpenTelemetry collector and tracing are enabled.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.otel.excludeUrls`
-
-</td>
-<td>
+<ParamField path="spec.otel.excludeUrls">
 
 Specifies URLs to be excluded from tracing.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.otel.exporterConfig.logsExporter`
-
-</td>
-<td>
+<ParamField path="spec.otel.exporterConfig.logsExporter">
 
 Specifies the log exporter. Values include `otlp`, `console`, `none`.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.otel.exporterConfig.metricsExporter`
-
-</td>
-<td>
+<ParamField path="spec.otel.exporterConfig.metricsExporter">
 
 Specifies the metrics exporter. Values include `otlp`, `console`, `none`.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.otel.exporterConfig.traceExporter`
-
-</td>
-<td>
+<ParamField path="spec.otel.exporterConfig.traceExporter">
 
 Specifies the trace exporter. Values include `otlp`, `console`, `none`.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.otel.OtlpEndpoint`
-
-</td>
-<td>
+<ParamField path="spec.otel.OtlpEndpoint">
 
 Specifies the OpenTelemetry Protocol endpoint.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.otel.logLevel`
-
-</td>
-<td>
+<ParamField path="spec.otel.logLevel">
 
 Specifies the log level for OpenTelemetry. Values include `INFO` and `DEBUG`.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
+### Service integrations
 
-`spec.replicas`
+<ParamField path="spec.argoWorkFlows.endpoint" required={true}>
 
-</td>
-<td>
+Specifies the endpoint for the ArgoWorkflow.
 
-Specifies the number of replicas to have on the cluster.
+**Default** None
 
-</td>
-<td>
+</ParamField>
 
-None
+<ParamField path="spec.argoWorkFlows.serviceAccount" required={true}>
 
-</td>
-</tr>
-<tr>
-<td>
+Specifies the [ServiceAccount](https://kubernetes.io/docs/concepts/security/service-accounts/) for the ArgoWorkflow.
 
-`spec.resources.requests`
+**Default** None
 
-</td>
-<td>
+</ParamField>
 
-Specifies the memory and CPU request.
+<ParamField path="spec.datastore.endpoint" required={true}>
 
-</td>
-<td>
+Specifies NeMo Data Store endpoint.
+Read [Managing NeMo Data Store](/data-store) for details on configuring and deploying a NeMo Data Store to your cluster.
 
-None
+**Default** None
 
-</td>
-</tr>
-<tr>
-<td>
+</ParamField>
 
-`spec.resources.limits`
+<ParamField path="spec.entity.endpoint" required={true}>
 
-</td>
-<td>
+Specifies NeMo Entity endpoint.
+Read [Managing NeMo Entity Store](/entity-store) for details on configuring and deploying a NeMo Entity Store to your cluster.
 
-Specifies the memory and CPU limits.
+**Default** None
 
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.tolerations`
-
-</td>
-<td>
-
-Specifies the tolerations for the pods.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.userID`
-
-</td>
-<td>
-
-Specifies the user ID for the pod.
-This value is used to set the security context of the pod in the `runAsUser` fields.
-
-</td>
-<td>
-
-`1000`
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.vectorDB.endpoint` (required)
-
-</td>
-<td>
-
-Specifies the vector database endpoint.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-</tbody>
-</table>
+</ParamField>
 
 ## Next Steps
 

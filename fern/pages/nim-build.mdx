@@ -57,201 +57,89 @@ There is a one to one mapping between a NIM Build CRD and a profile for building
 
 </Note>
 
-Refer to the following table for information about the commonly modified fields:
+### Build configuration
 
-<table>
-<thead>
-<tr>
-<th>
-
-Field
-
-</th>
-<th>
-
-Description
-
-</th>
-<th>
-
-Default Value
-
-</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>
-
-`spec.annotations`
-
-</td>
-<td>
-
-Specifies to add the user-supplied annotations to the Engine Build.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.env`
-
-</td>
-<td>
-
-Specifies environment variables for Engine Build pod.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.image`
-
-</td>
-<td>
+<ParamField path="spec.image">
 
 Specifies repository, tag, pull policy, and pull secret for the container image.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.labels`
-
-</td>
-<td>
-
-Specifies to add the user-supplied labels to the Engine Build pod.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.modelName`
-
-</td>
-<td>
+<ParamField path="spec.modelName">
 
 Specifies the name given to the locally built engine.
 
-</td>
-<td>
+**Default** If `modelName` is not specified, then the name of the NIMBuild CR is used to build the model.
 
-If `modelName` is not specified, then the name of the NIMBuild CR is used to build the model.
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.nimCache.name` (required)
-
-</td>
-<td>
+<ParamField path="spec.nimCache.name" required={true}>
 
 Specifies the name of the NIM Cache resource.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.nimCache.profile`
-
-</td>
-<td>
+<ParamField path="spec.nimCache.profile">
 
 Specifies the name of the buildable profile used to build engine.
 
-</td>
-<td>
+**Default** If the NIM Cache has only one buildable profile, then NIM Build defaults to that profile name if none is specified.
 
-If the NIM Cache has only one buildable profile, then NIM Build defaults to that profile name if none is specified.
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
+### Build pod settings
 
-`spec.nodeSelector`
+<ParamField path="spec.annotations">
 
-</td>
-<td>
+Specifies to add the user-supplied annotations to the Engine Build.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.env">
+
+Specifies environment variables for Engine Build pod.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.labels">
+
+Specifies to add the user-supplied labels to the Engine Build pod.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.nodeSelector">
 
 Specifies node selector labels to schedule the Engine Build pod.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.resources`
-
-</td>
-<td>
+<ParamField path="spec.resources">
 
 Resources is the resource requirements for the NIM Build pod.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.tolerations`
-
-</td>
-<td>
+<ParamField path="spec.tolerations">
 
 Specifies the tolerations for the NIM Build pod.
 
-</td>
-<td>
+**Default** None
 
-None
-
-</td>
-</tr>
-</tbody>
-</table>
+</ParamField>
 
 ## Example Procedure
 

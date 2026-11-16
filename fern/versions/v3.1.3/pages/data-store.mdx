@@ -149,850 +149,75 @@ Substitute any pod that has the command and meets your organization’s security
 
 ## Configuring a NeMo Data Store
 
-The following table shows more information about the commonly modified fields for the NeMo Data Store custom resource.
+### Deployment settings
 
-<table>
-<thead>
-<tr>
-<th>
-
-Field
-
-</th>
-<th>
-
-Description
-
-</th>
-<th>
-
-Default Value
-
-</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>
-
-`spec.annotations`
-
-</td>
-<td>
+<ParamField path="spec.annotations">
 
 Specifies to add the user-supplied annotations to the pod.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.authSecret` (required)
-
-</td>
-<td>
+<ParamField path="spec.authSecret" required={true}>
 
 Specifies the name of a generic secret that contains NGC_API_KEY.
 This allows deployments to pull images from the [NVIDIA GPU Cloud](https://docs.nvidia.com/ngc/gpu-cloud/ngc-user-guide/index.html#what-is-nvidia-ngc)image catalog.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.databaseConfig` (required)
-
-</td>
-<td>
-
-Specifies the external PostgreSQL configuration details.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.databaseConfig.credentials.passwordKey`
-
-</td>
-<td>
-
-Specifies the password key used in the database credentials secret.
-
-</td>
-<td>
-
-`password`
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.databaseConfig.credentials.secretName` (required)
-
-</td>
-<td>
-
-Specifies the secret name for the database credentials.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.databaseConfig.credentials.user` (required)
-
-</td>
-<td>
-
-Specifies the user for the database.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.databaseConfig.databaseName` (required)
-
-</td>
-<td>
-
-Specifies the name for the database.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.databaseConfig.host` (required)
-
-</td>
-<td>
-
-Specifies the host for the database.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.databaseConfig.port`
-
-</td>
-<td>
-
-Specifies the port for the database.
-
-</td>
-<td>
-
-`5432`
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.ingress.enabled` **Deprecated.**
-
-</td>
-<td>
-
-Use `spec.expose.router` to define ingress setup instead.
-
-When set to `true`, the Operator creates a Kubernetes Ingress resource for the NeMo Data Store.
-Specify the ingress specification in the `spec.expose.ingress.spec` field.
-
-</td>
-<td>
-
-`false`
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.router`
-
-</td>
-<td>
-
-Configures routing for the NeMo Data Store using either Ingress or [Gateway API](https://gateway-api.sigs.k8s.io/) resources.
-Use this field to expose the service through an ingress controller or gateway.
-The router generates hostnames in the format `<resourceName>.<namespace>.<hostDomainName>`.
-Refer to the router subfields below for configuration options.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.router.annotations`
-
-</td>
-<td>
-
-Specifies annotations to add to the router resources (Ingress or HTTPRoute).
-Common use cases include SSL redirects, rate limiting, or gateway metadata.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.router.gateway`
-
-</td>
-<td>
-
-Configures [Gateway API](https://gateway-api.sigs.k8s.io/) routing for the NeMo Data Store.
-When specified, the Operator creates HTTPRoute resources that reference the specified gateway.
-This field cannot be used at the same time as `spec.expose.router.ingress`.
-Before configuring a gateway router, Gateway API CRDs must be installed and a Gateway resource must exist.
-NeMo microservices support HTTP routes only, `spec.expose.router.gateway.grpcRoutesEnabled` is not supported.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.router.gateway.httpRoutesEnabled`
-
-</td>
-<td>
-
-When set to `true`, the Operator creates an HTTPRoute resource for the NeMo Data Store.
-The HTTPRoute matches requests with path prefix `/` and routes them to the service.
-
-</td>
-<td>
-
-`true`
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.router.gateway.name`
-
-</td>
-<td>
-
-Specifies the name of the Gateway resource to attach the routes to.
-Required when using `spec.expose.router.gateway`.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.router.gateway.namespace`
-
-</td>
-<td>
-
-Specifies the namespace where the Gateway resource is located.
-Required when using `spec.expose.router.gateway`.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.router.hostDomainName`
-
-</td>
-<td>
-
-Specifies the base domain name of the hostname matched by the router.
-Required when using `spec.expose.router`.
-The Operator constructs the full hostname as: `<resourceName>.<namespace>.<hostDomainName>`.
-Must be a valid DNS domain name.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.router.ingress`
-
-</td>
-<td>
-
-Configures Ingress-based routing for the NeMo Data Store.
-When specified, the Operator creates a Kubernetes Ingress resource.
-Cannot be used with `spec.expose.router.gateway`.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.router.ingress.ingressClass`
-
-</td>
-<td>
-
-Specifies the ingress class name to use for the created Kubernetes Ingress resource.
-Required when using `spec.expose.router.ingress`.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.router.ingress.tlsSecretName`
-
-</td>
-<td>
-
-Specifies the name of a Kubernetes Secret containing TLS certificate and key for HTTPS termination.
-The secret must be of type `kubernetes.io/tls` and contain `tls.crt` and `tls.key` fields.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.service.annotations`
-
-</td>
-<td>
-
-Specifies annotations to add to the Kubernetes Service resource created for the NeMo Data Store.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.service.labels`
-
-</td>
-<td>
-
-Specifies labels to add to the Kubernetes Service resource created for the NeMo Data Store.
-Operator-generated labels and values from `spec.labels` take precedence when the same key is also present in this field.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.service.port` (required)
-
-</td>
-<td>
-
-Specifies the network port number for the NeMo Data Store microservice.
-
-</td>
-<td>
-
-`8000`
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.service.type`
-
-</td>
-<td>
-
-Specifies the Kubernetes [service type](https://kubernetes.io/docs/concepts/services-networking/service/#publishing-services-service-types) to create for the NIM microservice.
-
-</td>
-<td>
-
-`ClusterIP`
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.groupID`
-
-</td>
-<td>
+<ParamField path="spec.groupID">
 
 Specifies the group for the pods.
 This value is used to set the security context of the pod in the `runAsGroup` and `fsGroup` fields.
 
-</td>
-<td>
+**Default** `2000`
 
-`2000`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.image` (required)
-
-</td>
-<td>
+<ParamField path="spec.image" required={true}>
 
 Specifies repository, tag, pull policy, and pull secret for the container image.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.labels`
-
-</td>
-<td>
+<ParamField path="spec.labels">
 
 Specifies user-supplied labels to add to resources that the Operator creates for the NeMo Data Store.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.metrics.enabled`
-
-</td>
-<td>
-
-When set to `true`, the Operator configures a Prometheus service monitor for the service.
-Specify the service monitor specification in the `spec.metrics.serviceMonitor` field. Refer to the [Observability](/observability) page for more details.
-
-</td>
-<td>
-
-`false`
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.objectStoreConfig`
-
-</td>
-<td>
-
-Specifies the location and credentials for accessing the external object store.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.objectStoreConfig.bucketName`
-
-</td>
-<td>
-
-Specifies the bucket name where LFS files are stored.
-This can be the name of an existing bucket, or the name of a bucket the NIM Operator will create for you.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.objectStoreConfig.credentials.passwordKey`
-
-</td>
-<td>
-
-Specifies the password key in the `CredentialsSecret` secret for the object store credentials.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.objectStoreConfig.credentials.secretName`
-
-</td>
-<td>
-
-Specifies the secret name for the object store login.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.objectStoreConfig.credentials.user`
-
-</td>
-<td>
-
-Specifies the user for the object store.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.objectStoreConfig.endpoint`
-
-</td>
-<td>
-
-Specifies the fully qualified object store endpoint.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.objectStoreConfig.region`
-
-</td>
-<td>
-
-Specifies the CSP region where bucket is hosted.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.objectStoreConfig.serveDirect`
-
-</td>
-<td>
-
-When `true` specifies if traffic should be served directly from the object store.
-
-</td>
-<td>
-
-`true`
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.objectStoreConfig.ssl`
-
-</td>
-<td>
-
-Specifies if SSL transport for the object store should be enabled.
-
-</td>
-<td>
-
-`false`
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.pvc.create`
-
-</td>
-<td>
-
-When set to `true`, the Operator creates the PVC for you.
-If you delete a NeMo Data Store resource and this field was set to `true`, the Operator also deletes the PVC.
-
-</td>
-<td>
-
-`false`
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.pvc.name`
-
-</td>
-<td>
-
-Specifies the name for the PVC.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.pvc.size`
-
-</td>
-<td>
-
-Specifies the size, in Gi, for the PVC to create.
-
-This field is required if you specify `create: true`.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.pvc.storageClass`
-
-</td>
-<td>
-
-Specifies the [StorageClass](https://kubernetes.io/docs/concepts/storage/storage-classes/) for the PVC to create.
-Omit this field if you have `create` set to `false` and you already created the PVC.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.storage.pvc.subPath`
-
-</td>
-<td>
-
-Specifies to create a subpath on the PVC and cache the model profiles in the directory.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.storage.pvc.volumeAccessMode`
-
-</td>
-<td>
-
-Specifies the
-[access mode](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#access-modes)
-for the PVC to create.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.replicas`
-
-</td>
-<td>
+<ParamField path="spec.replicas">
 
 Specifies the number of Nemo Data Store replicas to have on the cluster.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.resources.requests`
-
-</td>
-<td>
+<ParamField path="spec.resources.requests">
 
 Specifies the memory and CPU request for the Nemo Data Store.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.resources.limits`
-
-</td>
-<td>
+<ParamField path="spec.resources.limits">
 
 Specifies the memory and CPU limits for the Nemo Data Store.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.scale.enabled`
-
-</td>
-<td>
+<ParamField path="spec.scale.enabled">
 
 When set to `true`, the Operator creates a Kubernetes horizontal pod autoscaler for the Nemo Data Store.
 Specify the HPA specification in the `spec.scale.hpa` field.
@@ -1000,20 +225,11 @@ Specify the HPA specification in the `spec.scale.hpa` field.
 The `spec.scale.hpa` field supports the following subfields: `minReplicas`, `maxReplicas`, `metrics`, and `behavior`.
 These fields correspond to the same fields in a horizontal pod autoscaler resource specification.
 
-</td>
-<td>
+**Default** `false`
 
-`false`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.secrets.datastoreConfigSecret` (required)
-
-</td>
-<td>
+<ParamField path="spec.secrets.datastoreConfigSecret" required={true}>
 
 Specifies the required default secrets needed by the NeMo Data Store Microservice.
 A default configuration of these secrets is availble in the <Download src="_includes/downloads/nemo-datastore-default-secrets.yaml"><Button intent="primary">`NeMo Data Store default secrets file`</Button></Download>.
@@ -1028,50 +244,366 @@ secrets:
   lfsJwtSecret: "nemo-ms-nemo-datastore--lfs-jwt"
 ```
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.tolerations`
-
-</td>
-<td>
+<ParamField path="spec.tolerations">
 
 Specifies the tolerations for the pods.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.userID`
-
-</td>
-<td>
+<ParamField path="spec.userID">
 
 Specifies the user ID for the pod.
 This value is used to set the security context of the pod in the `runAsUser` fields.
 
-</td>
-<td>
+**Default** `1000`
 
-`1000`
+</ParamField>
 
-</td>
-</tr>
-</tbody>
-</table>
+### Service exposure
+
+<ParamField path="spec.expose.ingress.enabled" deprecated={true}>
+
+Use `spec.expose.router` to define ingress setup instead.
+
+When set to `true`, the Operator creates a Kubernetes Ingress resource for the NeMo Data Store.
+Specify the ingress specification in the `spec.expose.ingress.spec` field.
+
+**Default** `false`
+
+</ParamField>
+
+<ParamField path="spec.expose.router">
+
+Configures routing for the NeMo Data Store using either Ingress or [Gateway API](https://gateway-api.sigs.k8s.io/) resources.
+Use this field to expose the service through an ingress controller or gateway.
+The router generates hostnames in the format `<resourceName>.<namespace>.<hostDomainName>`.
+Refer to the router subfields below for configuration options.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.expose.router.annotations">
+
+Specifies annotations to add to the router resources (Ingress or HTTPRoute).
+Common use cases include SSL redirects, rate limiting, or gateway metadata.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.expose.router.gateway">
+
+Configures [Gateway API](https://gateway-api.sigs.k8s.io/) routing for the NeMo Data Store.
+When specified, the Operator creates HTTPRoute resources that reference the specified gateway.
+This field cannot be used at the same time as `spec.expose.router.ingress`.
+Before configuring a gateway router, Gateway API CRDs must be installed and a Gateway resource must exist.
+NeMo microservices support HTTP routes only, `spec.expose.router.gateway.grpcRoutesEnabled` is not supported.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.expose.router.gateway.httpRoutesEnabled">
+
+When set to `true`, the Operator creates an HTTPRoute resource for the NeMo Data Store.
+The HTTPRoute matches requests with path prefix `/` and routes them to the service.
+
+**Default** `true`
+
+</ParamField>
+
+<ParamField path="spec.expose.router.gateway.name">
+
+Specifies the name of the Gateway resource to attach the routes to.
+Required when using `spec.expose.router.gateway`.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.expose.router.gateway.namespace">
+
+Specifies the namespace where the Gateway resource is located.
+Required when using `spec.expose.router.gateway`.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.expose.router.hostDomainName">
+
+Specifies the base domain name of the hostname matched by the router.
+Required when using `spec.expose.router`.
+The Operator constructs the full hostname as: `<resourceName>.<namespace>.<hostDomainName>`.
+Must be a valid DNS domain name.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.expose.router.ingress">
+
+Configures Ingress-based routing for the NeMo Data Store.
+When specified, the Operator creates a Kubernetes Ingress resource.
+Cannot be used with `spec.expose.router.gateway`.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.expose.router.ingress.ingressClass">
+
+Specifies the ingress class name to use for the created Kubernetes Ingress resource.
+Required when using `spec.expose.router.ingress`.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.expose.router.ingress.tlsSecretName">
+
+Specifies the name of a Kubernetes Secret containing TLS certificate and key for HTTPS termination.
+The secret must be of type `kubernetes.io/tls` and contain `tls.crt` and `tls.key` fields.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.expose.service.annotations">
+
+Specifies annotations to add to the Kubernetes Service resource created for the NeMo Data Store.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.expose.service.labels">
+
+Specifies labels to add to the Kubernetes Service resource created for the NeMo Data Store.
+Operator-generated labels and values from `spec.labels` take precedence when the same key is also present in this field.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.expose.service.port" required={true}>
+
+Specifies the network port number for the NeMo Data Store microservice.
+
+**Default** `8000`
+
+</ParamField>
+
+<ParamField path="spec.expose.service.type">
+
+Specifies the Kubernetes [service type](https://kubernetes.io/docs/concepts/services-networking/service/#publishing-services-service-types) to create for the NIM microservice.
+
+**Default** `ClusterIP`
+
+</ParamField>
+
+### Database and storage
+
+<ParamField path="spec.databaseConfig" required={true}>
+
+Specifies the external PostgreSQL configuration details.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.databaseConfig.credentials.passwordKey">
+
+Specifies the password key used in the database credentials secret.
+
+**Default** `password`
+
+</ParamField>
+
+<ParamField path="spec.databaseConfig.credentials.secretName" required={true}>
+
+Specifies the secret name for the database credentials.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.databaseConfig.credentials.user" required={true}>
+
+Specifies the user for the database.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.databaseConfig.databaseName" required={true}>
+
+Specifies the name for the database.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.databaseConfig.host" required={true}>
+
+Specifies the host for the database.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.databaseConfig.port">
+
+Specifies the port for the database.
+
+**Default** `5432`
+
+</ParamField>
+
+<ParamField path="spec.objectStoreConfig">
+
+Specifies the location and credentials for accessing the external object store.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.objectStoreConfig.bucketName">
+
+Specifies the bucket name where LFS files are stored.
+This can be the name of an existing bucket, or the name of a bucket the NIM Operator will create for you.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.objectStoreConfig.credentials.passwordKey">
+
+Specifies the password key in the `CredentialsSecret` secret for the object store credentials.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.objectStoreConfig.credentials.secretName">
+
+Specifies the secret name for the object store login.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.objectStoreConfig.credentials.user">
+
+Specifies the user for the object store.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.objectStoreConfig.endpoint">
+
+Specifies the fully qualified object store endpoint.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.objectStoreConfig.region">
+
+Specifies the CSP region where bucket is hosted.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.objectStoreConfig.serveDirect">
+
+When `true` specifies if traffic should be served directly from the object store.
+
+**Default** `true`
+
+</ParamField>
+
+<ParamField path="spec.objectStoreConfig.ssl">
+
+Specifies if SSL transport for the object store should be enabled.
+
+**Default** `false`
+
+</ParamField>
+
+<ParamField path="spec.pvc.create">
+
+When set to `true`, the Operator creates the PVC for you.
+If you delete a NeMo Data Store resource and this field was set to `true`, the Operator also deletes the PVC.
+
+**Default** `false`
+
+</ParamField>
+
+<ParamField path="spec.pvc.name">
+
+Specifies the name for the PVC.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.pvc.size">
+
+Specifies the size, in Gi, for the PVC to create.
+
+This field is required if you specify `create: true`.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.pvc.storageClass">
+
+Specifies the [StorageClass](https://kubernetes.io/docs/concepts/storage/storage-classes/) for the PVC to create.
+Omit this field if you have `create` set to `false` and you already created the PVC.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.storage.pvc.subPath">
+
+Specifies to create a subpath on the PVC and cache the model profiles in the directory.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.storage.pvc.volumeAccessMode">
+
+Specifies the
+[access mode](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#access-modes)
+for the PVC to create.
+
+**Default** None
+
+</ParamField>
+
+### Logging, metrics, and tracing
+
+<ParamField path="spec.metrics.enabled">
+
+When set to `true`, the Operator configures a Prometheus service monitor for the service.
+Specify the service monitor specification in the `spec.metrics.serviceMonitor` field. Refer to the [Observability](/observability) page for more details.
+
+**Default** `false`
+
+</ParamField>
 
 ## Next Steps
 

@@ -64,212 +64,177 @@ You create and delete NIM cache resources to manage model caching.
 If you delete a NIM cache resource that was created with `spec.storage.pvc.create: true`, the NIM Operator deletes
 the persistent volume (PV) and persistent volume claim (PVC).
 
-Refer to the following table for information about the commonly modified fields:
+#### Caching job and pod settings
 
-<table>
-<thead>
-<tr>
-<th>
-
-Field
-
-</th>
-<th>
-
-Description
-
-</th>
-<th>
-
-Default Value
-
-</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>
-
-`spec.certConfig`
-
-</td>
-<td>
-
-Deprecated. Use `spec.proxy` instead.
-Specifies custom CA certificates that might be required in environments with an HTTP proxy.
-Refer to [Proxy Support](/air-gap#proxy-support) for more information.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.env`
-
-</td>
-<td>
+<ParamField path="spec.env">
 
 Specifies environment variable names and values for the caching job.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
+<ParamField path="spec.groupID">
 
-`spec.groupID`
+Specifies the group for the pods. This value is used to set the security context of the pod in the `runAsGroup` and `fsGroup` fields.
 
-</td>
-<td>
+**Default** `2000`
 
-Specifies the group for the pods.
-This value is used to set the security context of the pod in the `runAsGroup` and `fsGroup` fields.
+</ParamField>
 
-</td>
-<td>
-
-`2000`
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.nodeSelector`
-
-</td>
-<td>
+<ParamField path="spec.nodeSelector">
 
 Specifies node selector labels to schedule the caching job.
 
-</td>
-<td>
+**Default** None, `{}`
 
-None, `{}`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.proxy.certConfigMap`
-
-</td>
-<td>
-
-Specifies the name of the ConfigMap with CA certs for your proxy server.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.proxy.httpProxy`
-
-</td>
-<td>
-
-Specifies the address of a proxy server that should be used for outbound HTTP requests.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.proxy.httpsProxy`
-
-</td>
-<td>
-
-Specifies the address of a proxy server that should be used for outbound HTTPS requests.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.proxy.noProxy`
-
-</td>
-<td>
-
-Specifies a comma-separated list of domain names, IP addresses, or IP ranges for which proxying should be bypassed.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.resources`
-
-</td>
-<td>
+<ParamField path="spec.resources">
 
 Specifies the resource requirements for the pods.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
+<ParamField path="spec.runtimeClassName">
 
-`spec.runtimeClassName`
+Specifies the underlying container runtime class name to be used for running NIM with NVIDIA GPUs allocated. If not set, the default `nvidia` runtime class is assigned automatically. This runtime class is created by the NVIDIA GPU Operator.
 
-</td>
-<td>
+**Default** None
 
-Specifies the underlying container runtime class name to be used for running NIM with NVIDIA GPUs allocated.
-If not set, the default `nvidia` runtime class is assigned automatically. This runtime class is created by the NVIDIA GPU Operator.
+</ParamField>
 
-</td>
-<td>
+<ParamField path="spec.tolerations">
 
-None
+Specifies the [tolerations](https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/) for the caching job.
 
-</td>
-</tr>
-<tr>
-<td>
+**Default** None, `[]`
 
-`spec.source.dataStore.revision`
+</ParamField>
 
-</td>
-<td>
+<ParamField path="spec.userID">
 
-Specifies the revision of the object to be cached. This is either a commit hash, branch name, or tag.
+Specifies the user ID for the pod. This value is used to set the security context of the pod in the `runAsUser` fields.
+
+**Default** `1000`
+
+</ParamField>
+
+#### Proxy settings
+
+<ParamField path="spec.certConfig" deprecated={true}>
+
+Deprecated. Use `spec.proxy` instead. Specifies custom CA certificates that might be required in environments with an HTTP proxy. Refer to [Proxy Support](/air-gap#proxy-support) for more information.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.proxy.certConfigMap">
+
+Specifies the name of the ConfigMap with CA certs for your proxy server.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.proxy.httpProxy">
+
+Specifies the address of a proxy server that should be used for outbound HTTP requests.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.proxy.httpsProxy">
+
+Specifies the address of a proxy server that should be used for outbound HTTPS requests.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.proxy.noProxy">
+
+Specifies a comma-separated list of domain names, IP addresses, or IP ranges for which proxying should be bypassed.
+
+**Default** None
+
+</ParamField>
+
+#### Persistent storage
+
+<ParamField path="spec.storage.pvc.annotations">
+
+Annotations to add to the NIM Operator created PVC.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.storage.pvc.create">
+
+When set to `true`, the Operator creates the PVC. If you delete a NIM cache resource and this field was set to `true`, the Operator deletes the PVC and the cached models.
+
+**Default** `false`
+
+</ParamField>
+
+<ParamField path="spec.storage.pvc.name">
+
+Specifies the PVC name. This field is required if you specify `create: false`.
+
+**Default** The NIM cache resource name with a `-pvc` suffix.
+
+</ParamField>
+
+<ParamField path="spec.storage.pvc.size">
+
+Specifies the size, in Gi, for the PVC to create. This field is required if you specify `create: true`.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.storage.pvc.storageClass">
+
+Specifies the storage class for the PVC to create. Omit this field or set to an empty string, `""`, to use your cluster’s default [StorageClass](https://kubernetes.io/docs/concepts/storage/storage-classes/).
+
+**Default** None, `""`
+
+</ParamField>
+
+<ParamField path="spec.storage.pvc.subPath">
+
+Specifies to create a subpath on the PVC and cache the model profiles in the directory.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.storage.pvc.volumeAccessMode">
+
+Specifies the [access mode](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#access-modes) for the PVC to create.
+
+**Default** None
+
+</ParamField>
+
+#### Data Store source
+
+<ParamField path="spec.source.dataStore.revision">
+
+Specifies the revision of the object to be cached. This is either a commit hash, branch name, or tag. See the [NIM Cache example with a Data Store revision](#nimcache-datastore-revision-example).
+
+**Default** None
+
+</ParamField>
+
+<Anchor id="nimcache-datastore-revision-example" />
+
+<Accordion title="NIM Cache example with a Data Store revision">
 
 For example, you can start a training job, such as in the NeMo [Data Flywheel Jupyter notebook](https://github.com/NVIDIA/k8s-nim-operator/blob/main/test/e2e/jupyter-notebook/e2e-notebook.ipynb), then create a NIM Cache with a revision:
 
@@ -295,179 +260,7 @@ spec:
       volumeAccessMode: ReadWriteOnce
 ```
 
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.storage.pvc.annotations`
-
-</td>
-<td>
-
-Annotations to add to the NIM Operator created PVC.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.storage.pvc.create`
-
-</td>
-<td>
-
-When set to `true`, the Operator creates the PVC.
-If you delete a NIM cache resource and this field was set to `true`, the Operator deletes the PVC and the cached models.
-
-</td>
-<td>
-
-`false`
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.storage.pvc.name`
-
-</td>
-<td>
-
-Specifies the PVC name.
-
-This field is required if you specify `create: false`.
-
-</td>
-<td>
-
-The NIM cache resource name with a `-pvc` suffix.
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.storage.pvc.size`
-
-</td>
-<td>
-
-Specifies the size, in Gi, for the PVC to create.
-
-This field is required if you specify `create: true`.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.storage.pvc.storageClass`
-
-</td>
-<td>
-
-Specifies the storage class for the PVC to create.
-Omit this field or set to an empty string, `""`, to use your cluster’s default [StorageClass](https://kubernetes.io/docs/concepts/storage/storage-classes/).
-
-</td>
-<td>
-
-None, `""`
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.storage.pvc.subPath`
-
-</td>
-<td>
-
-Specifies to create a subpath on the PVC and cache the model profiles in the directory.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.storage.pvc.volumeAccessMode`
-
-</td>
-<td>
-
-Specifies the
-[access mode](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#access-modes)
-for the PVC to create.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.tolerations`
-
-</td>
-<td>
-
-Specifies the
-[tolerations](https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/)
-for the caching job.
-
-</td>
-<td>
-
-None, `[]`
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.userID`
-
-</td>
-<td>
-
-Specifies the user ID for the pod.
-This value is used to set the security context of the pod in the `runAsUser` fields.
-
-</td>
-<td>
-
-`1000`
-
-</td>
-</tr>
-</tbody>
-</table>
+</Accordion>
 
 ## Caching Non-LLM, LLM-Specific, and Multi-LLM NIM
 

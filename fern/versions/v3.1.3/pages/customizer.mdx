@@ -224,282 +224,135 @@ Substitute any pod that has this command and meets your organization’s securit
 
 ## Configure NeMo Customizer
 
-The following table shows more information about the commonly modified fields for the NeMo Data Store custom resource.
+### Deployment settings
 
-<table>
-<thead>
-<tr>
-<th>
-
-Field
-
-</th>
-<th>
-
-Description
-
-</th>
-<th>
-
-Default Value
-
-</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>
-
-`spec.annotations`
-
-</td>
-<td>
+<ParamField path="spec.annotations">
 
 Specifies to add the user-supplied annotations to the pod.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
+<ParamField path="spec.groupID">
 
-`spec.databaseConfig` (required)
+Specifies the group for the pods.
+This value is used to set the security context of the pod in the `runAsGroup` and `fsGroup` fields.
 
-</td>
-<td>
+**Default** `2000`
 
-Specifies the external PostgreSQL configuration details.
+</ParamField>
 
-</td>
-<td>
+<ParamField path="spec.image" required={true}>
 
-None
+Specifies repository, tag, pull policy, and pull secret for the container image.
+You must specify the repository and tag for the NeMo microservice image you are using.
 
-</td>
-</tr>
-<tr>
-<td>
+**Default** None
 
-`spec.databaseConfig.credentials.passwordKey`
+</ParamField>
 
-</td>
-<td>
+<ParamField path="spec.labels">
 
-Specifies the password key used in the database credentials secret.
+Specifies user-supplied labels to add to resources that the Operator creates for the NeMo Customizer.
 
-</td>
-<td>
+**Default** None
 
-`password`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
+<ParamField path="spec.replicas">
 
-`spec.databaseConfig.credentials.secretName` (required)
+Specifies the number of replicas to have on the cluster.
 
-</td>
-<td>
+**Default** None
 
-Specifies the secret name for the database credentials.
+</ParamField>
 
-</td>
-<td>
+<ParamField path="spec.resources.requests">
 
-None
+Specifies the memory and CPU request.
 
-</td>
-</tr>
-<tr>
-<td>
+**Default** None
 
-`spec.databaseConfig.credentials.user` (required)
+</ParamField>
 
-</td>
-<td>
+<ParamField path="spec.resources.limits">
 
-Specifies the user for the database.
+Specifies the memory and CPU limits.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
+<ParamField path="spec.scheduler">
 
-`spec.databaseConfig.databaseName` (required)
+Specifies the scheduler type to use for customization jobs.
+Available values are `volcano`.
 
-</td>
-<td>
+**Default** None
 
-Specifies the name for the database.
+</ParamField>
 
-</td>
-<td>
+<ParamField path="spec.tolerations">
 
-None
+Specifies the tolerations for the pods.
 
-</td>
-</tr>
-<tr>
-<td>
+**Default** None
 
-`spec.databaseConfig.host` (required)
+</ParamField>
 
-</td>
-<td>
+<ParamField path="spec.userID">
 
-Specifies the endpoint for the database.
+Specifies the user ID for the pod.
+This value is used to set the security context of the pod in the `runAsUser` fields.
 
-</td>
-<td>
+**Default** `1000`
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
+### Service exposure
 
-`spec.databaseConfig.port`
-
-</td>
-<td>
-
-Specifies the port for the database.
-
-</td>
-<td>
-
-`5432`
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.datastore.endpoint` (required)
-
-</td>
-<td>
-
-Specifies the endpoint for the NeMo Data Store to use for customization jobs.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.entitystore.endpoint` (required)
-
-</td>
-<td>
-
-Specifies the endpoint for the NeMo Entity Store to use for customization jobs.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose`
-
-</td>
-<td>
+<ParamField path="spec.expose">
 
 Specifies attributes to expose a service for this NeMo microservice.
 Use an expose object to specify Kubernetes Ingress and Service information.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.ingress.enabled` **Deprecated.**
-
-</td>
-<td>
+<ParamField path="spec.expose.ingress.enabled" deprecated={true}>
 
 Use `spec.expose.router` to define ingress setup instead.
 
 When set to `true`, the Operator creates a Kubernetes Ingress resource for the NeMo Customizer.
 Specify the ingress specification in the `spec.expose.ingress.spec` field.
 
-</td>
-<td>
+**Default** `false`
 
-`false`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.router`
-
-</td>
-<td>
+<ParamField path="spec.expose.router">
 
 Configures routing for the NeMo Customizer using either Ingress or [Gateway API](https://gateway-api.sigs.k8s.io/) resources.
 Use this field to expose the service through an ingress controller or gateway.
 The router generates hostnames in the format `<resourceName>.<namespace>.<hostDomainName>`.
 Refer to the router subfields below for configuration options.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.router.annotations`
-
-</td>
-<td>
+<ParamField path="spec.expose.router.annotations">
 
 Specifies annotations to add to the router resources (Ingress or HTTPRoute).
 Common use cases include SSL redirects, rate limiting, or gateway metadata.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.router.gateway`
-
-</td>
-<td>
+<ParamField path="spec.expose.router.gateway">
 
 Configures [Gateway API](https://gateway-api.sigs.k8s.io/) routing for the NeMo Customizer.
 When specified, the Operator creates HTTPRoute resources that reference the specified gateway.
@@ -507,870 +360,408 @@ This field cannot be used at the same time as `spec.expose.router.ingress`.
 Before configuring a gateway router, the Gateway API CRDs must be installed and a Gateway resource must exist on your cluster.
 **Note**: NeMo microservices support HTTP routes only. `spec.expose.router.gateway.grpcRoutesEnabled` is not supported.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.router.gateway.httpRoutesEnabled`
-
-</td>
-<td>
+<ParamField path="spec.expose.router.gateway.httpRoutesEnabled">
 
 When set to `true`, the Operator creates an [HTTPRoute](https://kubernetes.io/docs/concepts/services-networking/gateway/#api-kind-httproute) resource for the NeMo Customizer.
 The HTTPRoute matches requests with path prefix `/` and routes them to the service.
 
-</td>
-<td>
+**Default** `true`
 
-`true`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.router.gateway.name`
-
-</td>
-<td>
+<ParamField path="spec.expose.router.gateway.name">
 
 Specifies the name of the Gateway resource to attach the routes to.
 Required when using `spec.expose.router.gateway`.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.router.gateway.namespace`
-
-</td>
-<td>
+<ParamField path="spec.expose.router.gateway.namespace">
 
 Specifies the namespace where the Gateway resource is located.
 Required when using `spec.expose.router.gateway`.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.router.hostDomainName`
-
-</td>
-<td>
+<ParamField path="spec.expose.router.hostDomainName">
 
 Specifies the base domain name of the hostname matched by the router.
 Required when using `spec.expose.router`.
 The Operator constructs the full hostname as: `<resourceName>.<namespace>.<hostDomainName>`.
 Must be a valid DNS domain name.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.router.ingress`
-
-</td>
-<td>
+<ParamField path="spec.expose.router.ingress">
 
 Configures Ingress-based routing for the NeMo Customizer.
 When specified, the Operator creates a Kubernetes Ingress resource.
 Cannot be used with `spec.expose.router.gateway`.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.router.ingress.ingressClass`
-
-</td>
-<td>
+<ParamField path="spec.expose.router.ingress.ingressClass">
 
 Specifies the ingress class name to use for the created Kubernetes Ingress resource.
 Required when using `spec.expose.router.ingress`.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.router.ingress.tlsSecretName`
-
-</td>
-<td>
+<ParamField path="spec.expose.router.ingress.tlsSecretName">
 
 Specifies the name of a Kubernetes Secret containing TLS certificate and key for HTTPS termination.
 The secret must be of type `kubernetes.io/tls` and contain `tls.crt` and `tls.key` fields.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.service.annotations`
-
-</td>
-<td>
+<ParamField path="spec.expose.service.annotations">
 
 Specifies annotations to add to the Kubernetes Service resource created for the NeMo Customizer.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.service.labels`
-
-</td>
-<td>
+<ParamField path="spec.expose.service.labels">
 
 Specifies labels to add to the Kubernetes Service resource created for the NeMo Customizer.
 Operator-generated labels and values from `spec.labels` take precedence when the same key is also present in this field.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.service.port`
-
-</td>
-<td>
+<ParamField path="spec.expose.service.port">
 
 Specifies the network port number for the NeMo Customizer microservice.
 
-</td>
-<td>
+**Default** `8000`
 
-`8000`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.service.type`
-
-</td>
-<td>
+<ParamField path="spec.expose.service.type">
 
 Specifies the Kubernetes [service type](https://kubernetes.io/docs/concepts/services-networking/service/#publishing-services-service-types) to create for the NIM microservice.
 
-</td>
-<td>
+**Default** `ClusterIP`
 
-`ClusterIP`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
+### Database and storage
 
-`spec.groupID`
+<ParamField path="spec.databaseConfig" required={true}>
 
-</td>
-<td>
+Specifies the external PostgreSQL configuration details.
 
-Specifies the group for the pods.
-This value is used to set the security context of the pod in the `runAsGroup` and `fsGroup` fields.
+**Default** None
 
-</td>
-<td>
+</ParamField>
 
-`2000`
+<ParamField path="spec.databaseConfig.credentials.passwordKey">
 
-</td>
-</tr>
-<tr>
-<td>
+Specifies the password key used in the database credentials secret.
 
-`spec.image` (required)
+**Default** `password`
 
-</td>
-<td>
+</ParamField>
 
-Specifies repository, tag, pull policy, and pull secret for the container image.
-You must specify the repository and tag for the NeMo microservice image you are using.
+<ParamField path="spec.databaseConfig.credentials.secretName" required={true}>
 
-</td>
-<td>
+Specifies the secret name for the database credentials.
 
-None
+**Default** None
 
-</td>
-</tr>
-<tr>
-<td>
+</ParamField>
 
-`spec.labels`
+<ParamField path="spec.databaseConfig.credentials.user" required={true}>
 
-</td>
-<td>
+Specifies the user for the database.
 
-Specifies user-supplied labels to add to resources that the Operator creates for the NeMo Customizer.
+**Default** None
 
-</td>
-<td>
+</ParamField>
 
-None
+<ParamField path="spec.databaseConfig.databaseName" required={true}>
 
-</td>
-</tr>
-<tr>
-<td>
+Specifies the name for the database.
 
-`spec.metrics.enabled`
+**Default** None
 
-</td>
-<td>
+</ParamField>
+
+<ParamField path="spec.databaseConfig.host" required={true}>
+
+Specifies the endpoint for the database.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.databaseConfig.port">
+
+Specifies the port for the database.
+
+**Default** `5432`
+
+</ParamField>
+
+### Logging, metrics, and tracing
+
+<ParamField path="spec.metrics.enabled">
 
 When set to `true`, the Operator configures a Prometheus service monitor for the service.
 Specify the service monitor specification in the `spec.metrics.serviceMonitor` field. Refer to the [Observability](/observability) page for more details.
 
-</td>
-<td>
+**Default** `false`
 
-`false`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
+<ParamField path="spec.otel.disableLogging">
 
-`spec.mlflow` (required)
+When set to `true`,  Python logging auto-instrumentation is disabled.
 
-</td>
-<td>
+**Default** None
 
-Specifies the MLFlow tracking endpoint deployed on your cluster.
+</ParamField>
 
-</td>
-<td>
+<ParamField path="spec.otel.excludeUrls">
 
-None
+Specifies URLs to be excluded from tracing.
 
-</td>
-</tr>
-<tr>
-<td>
+**Default** None
 
-`spec.modelConfig.name` (required)
+</ParamField>
 
-</td>
-<td>
+<ParamField path="spec.otel.exporterConfig.logsExporter">
+
+Specifies the log exporter. Values include `otlp`, `console`, `none`.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.otel.exporterConfig.metricsExporter">
+
+Specifies the metrics exporter. Values include `otlp`, `console`, `none`.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.otel.exporterConfig.traceExporter">
+
+Specifies the trace exporter. Values include `otlp`, `console`, `none`.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.otel.OtlpEndpoint">
+
+Specifies the OpenTelemetry Protocol endpoint.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.otel.logLevel">
+
+Specifies the log level for OpenTelemetry. Values include `INFO` and `DEBUG`.
+
+**Default** None
+
+</ParamField>
+
+### Model download and training
+
+<ParamField path="spec.modelConfig.name" required={true}>
 
 Specifies the name of the ConfigMap containing you model definitions.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.modelDownloadJobs.hfSecret.key` (required)
-
-</td>
-<td>
+<ParamField path="spec.modelDownloadJobs.hfSecret.key" required={true}>
 
 Specifies the key in the secret that contains your HuggingFace Hub API token.
 Required if you include the `spec.modelDownloadJobs.hfSecret` object.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.modelDownloadJobs.hfSecret.name` (required)
-
-</td>
-<td>
+<ParamField path="spec.modelDownloadJobs.hfSecret.name" required={true}>
 
 Specifies the name in the secret that contains your HuggingFace Hub API token.
 Required if you include the `spec.modelDownloadJobs.hfSecret` object.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.modelDownloadJobs.image` (required)
-
-</td>
-<td>
+<ParamField path="spec.modelDownloadJobs.image" required={true}>
 
 Specifies the image to use for model downloader jobs.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.modelDownloadJobs.imagePullPolicy`
-
-</td>
-<td>
+<ParamField path="spec.modelDownloadJobs.imagePullPolicy">
 
 Specifies the image pull policy to use for model downloader image.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.modelDownloadJobs.ngcAPISecret.key`
-
-</td>
-<td>
+<ParamField path="spec.modelDownloadJobs.ngcAPISecret.key">
 
 Specifies the name of the key in your NGC secret that contains your NGC API Key.
 Refer to the [Image Pull Secrets](/image-pull-secrets) page for more details on creating this secret.
 Required if you include the `spec.modelDownloadJobs.ngcAPISecret` object.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.modelDownloadJobs.ngcAPISecret.name`
-
-</td>
-<td>
+<ParamField path="spec.modelDownloadJobs.ngcAPISecret.name">
 
 Specifies the secret name with your NGC API Key.
 Refer to the [Image Pull Secrets](/image-pull-secrets) page for more details on creating this secret.
 Required if you include the `spec.modelDownloadJobs.ngcAPISecret` object.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.modelDownloadJobs.pollIntervalSeconds` (required)
-
-</td>
-<td>
+<ParamField path="spec.modelDownloadJobs.pollIntervalSeconds" required={true}>
 
 Specifies the polling interval for model download status.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.modelDownloadJobs.securityContext`
-
-</td>
-<td>
+<ParamField path="spec.modelDownloadJobs.securityContext">
 
 Specifies the Kubernetes [security context](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/) for the model downloader.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.modelDownloadJobs.ttlSecondsAfterFinished` (required)
-
-</td>
-<td>
+<ParamField path="spec.modelDownloadJobs.ttlSecondsAfterFinished" required={true}>
 
 Specifies the time to live after the model downloader job finishes in seconds.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.nemoDatastoreTools.image` (required)
-
-</td>
-<td>
-
-Specifies the image to use for the NeMo Datastore CLI tools.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.otel.disableLogging`
-
-</td>
-<td>
-
-When set to `true`,  Python logging auto-instrumentation is disabled.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.otel.excludeUrls`
-
-</td>
-<td>
-
-Specifies URLs to be excluded from tracing.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.otel.exporterConfig.logsExporter`
-
-</td>
-<td>
-
-Specifies the log exporter. Values include `otlp`, `console`, `none`.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.otel.exporterConfig.metricsExporter`
-
-</td>
-<td>
-
-Specifies the metrics exporter. Values include `otlp`, `console`, `none`.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.otel.exporterConfig.traceExporter`
-
-</td>
-<td>
-
-Specifies the trace exporter. Values include `otlp`, `console`, `none`.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.otel.OtlpEndpoint`
-
-</td>
-<td>
-
-Specifies the OpenTelemetry Protocol endpoint.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.otel.logLevel`
-
-</td>
-<td>
-
-Specifies the log level for OpenTelemetry. Values include `INFO` and `DEBUG`.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.replicas`
-
-</td>
-<td>
-
-Specifies the number of replicas to have on the cluster.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.resources.requests`
-
-</td>
-<td>
-
-Specifies the memory and CPU request.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.resources.limits`
-
-</td>
-<td>
-
-Specifies the memory and CPU limits.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.scheduler`
-
-</td>
-<td>
-
-Specifies the scheduler type to use for customization jobs.
-Available values are `volcano`.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.tolerations`
-
-</td>
-<td>
-
-Specifies the tolerations for the pods.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.trainingConfig.configMap.name` (required)
-
-</td>
-<td>
+<ParamField path="spec.trainingConfig.configMap.name" required={true}>
 
 Specifies a ConfigMap of your training configuration.
 NVIDIA recommends that you create the ConfigMap with your training configurations ahead of creating a NeMo Customizer.
 Note that if you make adjustments to your training configurations after deploying the NeMo Customizer, the service must be restarted.
 Refer to the NeMo Customizer configuration documentation for details on setting up your training configuration.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.trainingConfig.env`
-
-</td>
-<td>
+<ParamField path="spec.trainingConfig.env">
 
 Specifies environment variables passed to training jobs.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.trainingConfig.image` (required)
-
-</td>
-<td>
+<ParamField path="spec.trainingConfig.image" required={true}>
 
 Specifies the repository, tag, pull policy, and pull secret for the NeMo Customizer image used for training.
 You must specify the repository and tag image you are using.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.trainingConfig.modelPVC.create` (required)
-
-</td>
-<td>
+<ParamField path="spec.trainingConfig.modelPVC.create" required={true}>
 
 When set to `true`, the Operator creates the PVC where model artifacts are cached or used during training.
 If you delete a NeMo customizer resource and this field was set to `true`, the Operator deletes the PVC and the cached models.
 
-</td>
-<td>
+**Default** `false`
 
-`false`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.trainingConfig.modelPVC.name` (required)
-
-</td>
-<td>
+<ParamField path="spec.trainingConfig.modelPVC.name" required={true}>
 
 Specifies the PVC name.
 This field is required if you specify `create: false`.
 
-</td>
-<td>
+**Default** The NeMo Customizer resource name with a `-pvc` suffix.
 
-The NeMo Customizer resource name with a `-pvc` suffix.
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.trainingConfig.modelPVC.size` (required)
-
-</td>
-<td>
+<ParamField path="spec.trainingConfig.modelPVC.size" required={true}>
 
 Specifies the size, in Gi, for the PVC to create.
 
 This field is required if you specify `create: true`.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.trainingConfig.modelPVC.storageClass` (required)
-
-</td>
-<td>
+<ParamField path="spec.trainingConfig.modelPVC.storageClass" required={true}>
 
 Specifies the Kubernetes StorageClass for the PVC.
 Leave this empty to use your cluster’s default StorageClass.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.trainingConfig.modelPVC.subPath`
-
-</td>
-<td>
+<ParamField path="spec.trainingConfig.modelPVC.subPath">
 
 Specifies the subpath inside the PVC that is mounted.
 for the PVC to create.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.trainingConfig.modelPVC.volumeAccessMode` (required)
-
-</td>
-<td>
+<ParamField path="spec.trainingConfig.modelPVC.volumeAccessMode" required={true}>
 
 Specifies the
 [access mode](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#access-modes)
 for the PVC to create.
 NeMo Customizer requires a volume access mode of ReadWriteMany.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.trainingConfig.networkConfig`
-
-</td>
-<td>
+<ParamField path="spec.trainingConfig.networkConfig">
 
 Specifies the network configuration for multi-node training.
 Use `name` and `value` pairs to define your network.
@@ -1393,276 +784,160 @@ For example,
     value: "3"
 ```
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.trainingConfig.nodeSelector`
-
-</td>
-<td>
+<ParamField path="spec.trainingConfig.nodeSelector">
 
 Specifies the node selector labels for where to run training jobs.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.trainingConfig.podAffinity`
-
-</td>
-<td>
+<ParamField path="spec.trainingConfig.podAffinity">
 
 Specifies the PodAffinity for the training jobs.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.trainingConfig.resources`
-
-</td>
-<td>
+<ParamField path="spec.trainingConfig.resources">
 
 Specifies the resources for the training jobs.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.trainingConfig.sharedMemorySizeLimit`
-
-</td>
-<td>
+<ParamField path="spec.trainingConfig.sharedMemorySizeLimit">
 
 Specifies the max size of the shared memory volume ([emptyDir](https://kubernetes.io/docs/concepts/storage/volumes/#emptydir)) used by training jobs for fast model runtime read and write operations.
 If not specified, the NIM Operator will create an emptyDir with no resource limit.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.trainingConfig.timeOut`
-
-</td>
-<td>
+<ParamField path="spec.trainingConfig.timeOut">
 
 Specifies the timeout limit for the training jobs to complete.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.trainingConfig.ttlSecondsAfterFinished`
-
-</td>
-<td>
+<ParamField path="spec.trainingConfig.ttlSecondsAfterFinished">
 
 Specifies the time to live after the training job finishes in seconds.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.trainingConfig.workspacePVC` (required)
-
-</td>
-<td>
+<ParamField path="spec.trainingConfig.workspacePVC" required={true}>
 
 Specifies PVC configuration for the [NeMo Operator NemoTrainingJob](https://docs.nvidia.com/nemo/microservices/25.8.0/set-up/manage-custom-resources/custom-resources.html#custom-resource-definitions-managed-by-nemo-operator) custom resource.
 A PVC is automatically created for each job.
 Use the `workspacePVC` object to define how to deploy these PVCs.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.trainingConfig.workspacePVC.mountPath`
-
-</td>
-<td>
+<ParamField path="spec.trainingConfig.workspacePVC.mountPath">
 
 Specifies the path where the workspace PVC is mounted within the training job.
 
-</td>
-<td>
+**Default** `/pvc/workspace`
 
-`/pvc/workspace`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.trainingConfig.workspacePVC.size` (required)
-
-</td>
-<td>
+<ParamField path="spec.trainingConfig.workspacePVC.size" required={true}>
 
 Specifies the size, in Gi, for the PVC to create.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.trainingConfig.workspacePVC.storageClass` (required)
-
-</td>
-<td>
+<ParamField path="spec.trainingConfig.workspacePVC.storageClass" required={true}>
 
 Specifies the Kubernetes StorageClass for the PVC.
 Leave this empty to use your cluster’s default StorageClass.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.trainingConfig.workspacePVC.volumeAccessMode` (required)
-
-</td>
-<td>
+<ParamField path="spec.trainingConfig.workspacePVC.volumeAccessMode" required={true}>
 
 Specifies the
 [access mode](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#access-modes)
 for the PVC to create.
 NeMo Customizer requires a volume access mode of ReadWriteMany.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
+### Service integrations
 
-`spec.userID`
+<ParamField path="spec.datastore.endpoint" required={true}>
 
-</td>
-<td>
+Specifies the endpoint for the NeMo Data Store to use for customization jobs.
 
-Specifies the user ID for the pod.
-This value is used to set the security context of the pod in the `runAsUser` fields.
+**Default** None
 
-</td>
-<td>
+</ParamField>
 
-`1000`
+<ParamField path="spec.entitystore.endpoint" required={true}>
 
-</td>
-</tr>
-<tr>
-<td>
+Specifies the endpoint for the NeMo Entity Store to use for customization jobs.
 
-`spec.wandbSecret.apiKeyKey` (required)
+**Default** None
 
-</td>
-<td>
+</ParamField>
+
+<ParamField path="spec.mlflow" required={true}>
+
+Specifies the MLFlow tracking endpoint deployed on your cluster.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.nemoDatastoreTools.image" required={true}>
+
+Specifies the image to use for the NeMo Datastore CLI tools.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.wandbSecret.apiKeyKey" required={true}>
 
 Specifies the key in the secret that holds the Weights and Biases API key.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.wandbSecret.encryptionKey`
-
-</td>
-<td>
+<ParamField path="spec.wandbSecret.encryptionKey">
 
 Specifies an optional key in the secret used for encrypting Weights&Biases credentials.
 This can be used for additional security layers if required.
 
-</td>
-<td>
+**Default** `encryptionKey`
 
-`encryptionKey`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.wandbSecret.name` (required)
-
-</td>
-<td>
+<ParamField path="spec.wandbSecret.name" required={true}>
 
 Specifies the name of the Kubernetes Secret containing the Weights & Biases API key.
 
-</td>
-<td>
+**Default** None
 
-None
-
-</td>
-</tr>
-</tbody>
-</table>
+</ParamField>

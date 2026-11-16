@@ -17,83 +17,29 @@ The following sample manifest deploys NIM for LLMs only.
 
 <Code src="../../manifests/docs/current/input/pipeline-all.yaml" language="yaml" startLine="1" lines="1-28" />
 
-Refer to the following table for information about the commonly modified fields:
-
-<table>
-<thead>
-<tr>
-<th>
-
-Field
-
-</th>
-<th>
-
-Description
-
-</th>
-<th>
-
-Default Value
-
-</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>
-
-`spec.services.enabled`
-
-</td>
-<td>
+<ParamField path="spec.services.enabled">
 
 When set to `true`, the Operator deploys the NIM service.
 
-</td>
-<td>
+**Default** `false`
 
-`false`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.services.name`
-
-</td>
-<td>
+<ParamField path="spec.services.name">
 
 Specifies a name for the NIM service.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
+<ParamField path="spec.services.spec">
 
-`spec.services.spec`
+Specifies the `NIMService` configuration for the NIM microservice. This field accepts the fields in the [NIM Service Configuration Reference](/service#nim-service-configuration-reference), including `spec.services.spec.priorityClassName`.
 
-</td>
-<td>
+**Default** None
 
-Specifies the `NIMService` configuration for the NIM microservice.
-This field accepts the fields in the [NIM Service Configuration Reference](/service#nim-service-configuration-reference), including `spec.services.spec.priorityClassName`.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-</tbody>
-</table>
+</ParamField>
 
 ## Prerequisites
 

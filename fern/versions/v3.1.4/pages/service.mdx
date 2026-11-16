@@ -34,36 +34,128 @@ Refer to the sample manifests below for examples for different deployment scenar
 
 ## NIM Service Configuration Reference
 
-Refer to the following table for information about the available NIM Service fields:
+### Containers and images
 
-<table>
-<thead>
-<tr>
-<th>
+<ParamField path="spec.authSecret">
 
-Field
+Specifies the name of a generic secret that contains the credential used to download model weights.
+Most NIMs use `NGC_API_KEY`.
+NVIDIA NeMo Retriever Embedding NIM 2.0.0 uses `HF_TOKEN` with its default Hugging Face model download provider, or `NGC_API_KEY` when `NIM_MODEL_DOWNLOAD_PROVIDER=ngc`.
+Learn more about [image pull secrets](/image-pull-secrets).
 
-</th>
-<th>
+This field is optional.
+If you omit this field, the Operator does not inject the `NGC_API_KEY` environment variable into the NIM pod.
+If you set this field, the Operator references the secret as optional, so the pod starts even if the secret or its `NGC_API_KEY` key does not exist.
+Omit the field only for [air-gapped deployments](/air-gap#serving-a-pre-cached-model-without-an-ngc-api-key) that serve a pre-cached model and never download from NGC.
 
-Description
+**Default** None
 
-</th>
-<th>
+</ParamField>
 
-Default Value
+<ParamField path="spec.args">
 
-</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>
+Specifies the arguments to pass to the command in NIM Service.
 
-`spec.affinity`
+**Default** None
 
-</td>
-<td>
+</ParamField>
+
+<ParamField path="spec.command">
+
+Specifies the command to run in the NIM Service.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.env">
+
+Specifies environment variables to set in the NIM microservice container.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.initContainers">
+
+List of init containers to run before the main NIM container in the pod.
+Each item specifies `name`, `image`, and optionally `command`, `args`, `env`, and `workingDir`.
+Refer to the [Kubernetes documentation on init containers](https://kubernetes.io/docs/concepts/workloads/pods/init-containers/) for more details.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.sidecarContainers">
+
+List of sidecar containers to run alongside the main NIM container in the pod.
+Each item specifies `name`, `image`, and optionally `command`, `args`, `env`, and `workingDir`.
+Refer to the [Kubernetes documentation on sidecar containers](https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/) for more details.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.image">
+
+Specifies repository, tag, pull policy, and pull secret for the container image.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.inferencePlatform">
+
+Specifies the inference platform to use for deploying the NIM service.
+Valid values include `standalone` (default) and `kserve`.
+Use `standalone` to use traditional Kubernetes Deployment resources
+If you are deploying through KServe, set this field to `kserve`.
+
+For more information about KServe integration, refer to [KServe Support on NIM Operator](/kserve).
+
+**Default** `standalone`
+
+</ParamField>
+
+### Pod metadata and identity
+
+<ParamField path="spec.annotations">
+
+Specifies annotations to set on the Kubernetes resources that are created for a NIMService.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.groupID">
+
+Specifies the group for the pods.
+This value is used to set the security context of the pod in the `runAsGroup` and `fsGroup` fields.
+
+**Default** `2000`
+
+</ParamField>
+
+<ParamField path="spec.labels">
+
+Specifies user-supplied labels to add to resources that the Operator creates for the NIM service.
+
+**Default** None
+
+</ParamField>
+
+<ParamField path="spec.userID">
+
+Specifies the user ID for the pod.
+This value is used to set the security context of the pod in the `runAsUser` fields.
+
+**Default** `1000`
+
+</ParamField>
+
+### Scheduling and resources
+
+<ParamField path="spec.affinity">
 
 Defines rules for pod scheduling based on node or pod characteristics.
 
@@ -77,151 +169,93 @@ Supports the following subfields:
 
 Refer to the [Kubernetes documentation on affinity and anti-affinity](https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#affinity-and-anti-affinity) for detailed configuration options.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
+<ParamField path="spec.nodeSelector">
 
-`spec.annotations`
+Specifies node selector labels to schedule the service.
 
-</td>
-<td>
+**Default** None, `{}`
 
-Specifies annotations to set on the Kubernetes resources that are created for a NIMService.
+</ParamField>
 
-</td>
-<td>
+<ParamField path="spec.priorityClassName">
 
-None
+Specifies the name of an existing, cluster-scoped Kubernetes `PriorityClass` to assign to pods that the `NIMService` creates.
+The field applies to standalone, multi-node, and KServe deployments.
+For serverless KServe deployments, enable the Knative `kubernetes.podspec-priorityclassname` feature flag.
+Refer to [KServe Deployment Modes Comparison](/kserve#kserve-deployment-modes-comparison) for details.
 
-</td>
-</tr>
-<tr>
-<td>
+**Default** None
 
-`spec.authSecret`
+</ParamField>
 
-</td>
-<td>
+<ParamField path="spec.resources">
 
-Specifies the name of a generic secret that contains the credential used to download model weights.
-Most NIMs use `NGC_API_KEY`.
-NVIDIA NeMo Retriever Embedding NIM 2.0.0 uses `HF_TOKEN` with its default Hugging Face model download provider, or `NGC_API_KEY` when `NIM_MODEL_DOWNLOAD_PROVIDER=ngc`.
-Learn more about [image pull secrets](/image-pull-secrets).
+Specifies the resource requirements for the pods.
 
-This field is optional.
-If you omit this field, the Operator does not inject the `NGC_API_KEY` environment variable into the NIM pod.
-If you set this field, the Operator references the secret as optional, so the pod starts even if the secret or its `NGC_API_KEY` key does not exist.
-Omit the field only for [air-gapped deployments](/air-gap#serving-a-pre-cached-model-without-an-ngc-api-key) that serve a pre-cached model and never download from NGC.
+**Default** None
 
-</td>
-<td>
+</ParamField>
 
-None
+<ParamField path="spec.runtimeClassName">
 
-</td>
-</tr>
-<tr>
-<td>
+Specifies the underlying container runtime class name to be used for running NIM with NVIDIA GPUs allocated.
+If not set, the default `nvidia` runtime class is assigned automatically. This runtime class is created by the NVIDIA GPU Operator.
 
-`spec.args`
+**Default** None
 
-</td>
-<td>
+</ParamField>
 
-Specifies the arguments to pass to the command in NIM Service.
+<ParamField path="spec.schedulerName">
 
-</td>
-<td>
+Specifies the custom scheduler to use for NIM deployments.
+If no scheduler is specified, then your configured default scheduler is used.
+This could be the Kubernetes `default-scheduler`, or a custom default scheduler, for example if you have [configured Run:ai as the default scheduler](https://docs.run.ai/v2.18/admin/config/default-scheduler/) for the NIM Operator namespace.
 
-None
+**Default** Kubernetes default scheduler.
 
-</td>
-</tr>
-<tr>
-<td>
+</ParamField>
 
-`spec.command`
+<ParamField path="spec.tolerations">
 
-</td>
-<td>
+Specifies the tolerations for the pods.
 
-Specifies the command to run in the NIM Service.
+**Default** None, `[]`
 
-</td>
-<td>
+</ParamField>
 
-None
+### Dynamic Resource Allocation
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.draResources`
-
-</td>
-<td>
+<ParamField path="spec.draResources">
 
 DRAResources is the list of DRA resource claims to be used for the NIMService deployment or leader worker set.
 
 Refer to the [NIM Operator DRA guide](/dra) for more information.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.draResources.claimCreationSpec`
-
-</td>
-<td>
+<ParamField path="spec.draResources.claimCreationSpec">
 
 ClaimCreationSpec is the spec to auto-generate a DRA resource claim template.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.draResources.claimCreationSpec`<br />
-`.devices.attributeSelectors`
-
-</td>
-<td>
+<ParamField path="spec.draResources.claimCreationSpec.devices.attributeSelectors">
 
 Defines the criteria which must be satisfied by the device attributes of a device.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.draResources.claimCreationSpec`<br />
-`.devices.attributeSelectors.key`
-
-</td>
-<td>
+<ParamField path="spec.draResources.claimCreationSpec.devices.attributeSelectors.key">
 
 Specifies the name of the device attribute.
 This is either a qualified name or a simple name.
@@ -230,21 +264,11 @@ If it is a simple name, then it is assumed to be prefixed with the DRA driver na
 For example, “gpu.nvidia.com/productName” is equivalent to “productName” if the driver name is “gpu.nvidia.com”.
 Otherwise they are treated as 2 different attributes.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.draResources.claimCreationSpec`<br />
-`.devices.attributeSelectors.op`
-
-</td>
-<td>
+<ParamField path="spec.draResources.claimCreationSpec.devices.attributeSelectors.op">
 
 Specifies the operator to use for comparing the device attribute value. Supported operators are:
 
@@ -260,60 +284,30 @@ Specifies the operator to use for comparing the device attribute value. Supporte
 
 - *LessThanOrEqual*: The device attribute value must be less than or equal to the value specified in the selector.
 
-</td>
-<td>
+**Default** `Equal`
 
-`Equal`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.draResources.claimCreationSpec`<br />
-`.devices.attributeSelectors.value` (required)
-
-</td>
-<td>
+<ParamField path="spec.draResources.claimCreationSpec.devices.attributeSelectors.value" required={true}>
 
 Specifies the value to compare against the device attribute.
 
 Set exactly one of `boolValue`, `intValue`, `stringValue`, or `versionValue`.
 The CRD rejects an attribute selector that omits `value`.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.draResources.claimCreationSpec`<br />
-`.devices.capacitySelectors`
-
-</td>
-<td>
+<ParamField path="spec.draResources.claimCreationSpec.devices.capacitySelectors">
 
 Defines the criteria that must be satisfied by the device capacity of a device.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.draResources.claimCreationSpec`<br />
-`.devices.capacitySelectors.key`
-
-</td>
-<td>
+<ParamField path="spec.draResources.claimCreationSpec.devices.capacitySelectors.key">
 
 Specifies the name of the resource.
 This is either a qualified name or a simple name.
@@ -322,21 +316,11 @@ If it is a simple name, then it is assumed to be prefixed with the DRA driver na
 For example, “gpu.nvidia.com/memory” is equivalent to “memory” if the driver name is “gpu.nvidia.com”.
 Otherwise they are treated as 2 different attributes.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.draResources.claimCreationSpec`<br />
-`.devices.capacitySelectors.op`
-
-</td>
-<td>
+<ParamField path="spec.draResources.claimCreationSpec.devices.capacitySelectors.op">
 
 Specifies the operator to use for comparing against the device capacity.
 Supported operators are:
@@ -353,132 +337,63 @@ Supported operators are:
 
 - *LessThanOrEqual*: The resource quantity value must be less than or equal to the value specified in the selector.
 
-</td>
-<td>
+**Default** `Equal`
 
-`Equal`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.draResources.claimCreationSpec`<br />
-`.devices.capacitySelectors.value`
-
-</td>
-<td>
+<ParamField path="spec.draResources.claimCreationSpec.devices.capacitySelectors.value">
 
 Specifies the resource quantity to compare against.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.draResources.claimCreationSpec`<br />
-`.devices.celExpressions`
-
-</td>
-<td>
+<ParamField path="spec.draResources.claimCreationSpec.devices.celExpressions">
 
 Specifies a list of CEL expressions that must be satisfied by the DRA device.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.draResources.claimCreationSpec`<br />
-`.devices.count`
-
-</td>
-<td>
+<ParamField path="spec.draResources.claimCreationSpec.devices.count">
 
 Specifies the number of devices to request.
 
-</td>
-<td>
+**Default** `1`
 
-`1`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.draResources.claimCreationSpec`<br />
-`.devices.deviceClassName`
-
-</td>
-<td>
+<ParamField path="spec.draResources.claimCreationSpec.devices.deviceClassName">
 
 Specifies the DeviceClass to inherit configuration and selectors from.
 
-</td>
-<td>
+**Default** `gpu.nvidia.com`
 
-`gpu.nvidia.com`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.draResources.claimCreationSpec`<br />
-`.devices.driverName`
-
-</td>
-<td>
+<ParamField path="spec.draResources.claimCreationSpec.devices.driverName">
 
 Specifies the name of the DRA driver providing the capacity information.
 
 Must be a DNS subdomain.
 
-</td>
-<td>
+**Default** `gpu.nvidia.com`
 
-`gpu.nvidia.com`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.draResources.claimCreationSpec`<br />
-`.devices.name`
-
-</td>
-<td>
+<ParamField path="spec.draResources.claimCreationSpec.devices.name">
 
 Specifies the name of the device request to use in the generated claim spec.
 
 Must be a valid DNS_LABEL.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.draResources.requests`
-
-</td>
-<td>
+<ParamField path="spec.draResources.requests">
 
 Requests is the list of requests in the referenced ResourceClaim/ResourceClaimTemplate
 to be made available to the model container of the NIMService pods.
@@ -486,39 +401,21 @@ to be made available to the model container of the NIMService pods.
 If empty, everything from the claim is made available, otherwise
 only the result of this subset of requests.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.draResources.resourceClaimName`
-
-</td>
-<td>
+<ParamField path="spec.draResources.resourceClaimName">
 
 ResourceClaimName is the name of a ResourceClaim object in the same namespace as the NIMService.
 
 Exactly one of ResourceClaimName and ResourceClaimTemplateName must be set.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.draResources.resourceClaimTemplateName`
-
-</td>
-<td>
+<ParamField path="spec.draResources.resourceClaimTemplateName">
 
 ResourceClaimTemplateName is the name of a ResourceClaimTemplate
 object in the same namespace as the pods for this NIMService.
@@ -528,75 +425,13 @@ be bound to the pods created for this NIMService.
 
 Exactly one of ResourceClaimName and ResourceClaimTemplateName must be set.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
+### Service exposure
 
-`spec.env`
-
-</td>
-<td>
-
-Specifies environment variables to set in the NIM microservice container.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.initContainers`
-
-</td>
-<td>
-
-List of init containers to run before the main NIM container in the pod.
-Each item specifies `name`, `image`, and optionally `command`, `args`, `env`, and `workingDir`.
-Refer to the [Kubernetes documentation on init containers](https://kubernetes.io/docs/concepts/workloads/pods/init-containers/) for more details.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.sidecarContainers`
-
-</td>
-<td>
-
-List of sidecar containers to run alongside the main NIM container in the pod.
-Each item specifies `name`, `image`, and optionally `command`, `args`, `env`, and `workingDir`.
-Refer to the [Kubernetes documentation on sidecar containers](https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/) for more details.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.ingress.enabled` **Deprecated.**
-
-</td>
-<td>
+<ParamField path="spec.expose.ingress.enabled" deprecated={true}>
 
 Use `spec.expose.router` to define ingress setup instead.
 
@@ -623,20 +458,11 @@ ingress:
             pathType: Prefix
 ```
 
-</td>
-<td>
+**Default** `false`
 
-`false`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.router`
-
-</td>
-<td>
+<ParamField path="spec.expose.router">
 
 Configures routing for the NIM service using either Ingress or [Gateway API](https://gateway-api.sigs.k8s.io/) resources.
 
@@ -645,20 +471,11 @@ The router automatically generates hostnames in the format `<nimServiceName>.<na
 
 Refer to the router subfields below for configuration options.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.router.annotations`
-
-</td>
-<td>
+<ParamField path="spec.expose.router.annotations">
 
 Specifies annotations to add to the router resources (Ingress, HTTPRoute, or GRPCRoute).
 
@@ -672,20 +489,11 @@ annotations:
   nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
 ```
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.router.gateway`
-
-</td>
-<td>
+<ParamField path="spec.expose.router.gateway">
 
 Configures [Gateway API](https://gateway-api.sigs.k8s.io/) routing for the NIM service.
 When specified, the Operator creates HTTPRoute and/or GRPCRoute resources that reference the specified gateway.
@@ -706,20 +514,11 @@ router:
 
 Refer to the gateway subfields below for configuration options.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.router.gateway.grpcRoutesEnabled`
-
-</td>
-<td>
+<ParamField path="spec.expose.router.gateway.grpcRoutesEnabled">
 
 When set to `true`, the Operator creates a GRPCRoute resource for the NIM service.
 
@@ -741,80 +540,44 @@ expose:
     hostDomainName: demo.nvidia.example.com
 ```
 
-</td>
-<td>
+**Default** `false`
 
-`false`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.router.gateway.httpRoutesEnabled`
-
-</td>
-<td>
+<ParamField path="spec.expose.router.gateway.httpRoutesEnabled">
 
 When set to `true`, the Operator creates an HTTPRoute resource for the NIM service.
 
 The HTTPRoute matches requests with path prefix `/` and routes them to the NIM service.
 Your gateway must support HTTPRoute resources.
 
-</td>
-<td>
+**Default** `true`
 
-`true`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.router.gateway.name`
-
-</td>
-<td>
+<ParamField path="spec.expose.router.gateway.name">
 
 Specifies the name of the Gateway resource to attach the routes to.
 Required when using `spec.expose.router.gateway`.
 
 The referenced Gateway must exist in the namespace specified by `spec.expose.router.gateway.namespace`.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.router.gateway.namespace`
-
-</td>
-<td>
+<ParamField path="spec.expose.router.gateway.namespace">
 
 Specifies the namespace where the Gateway resource is located.
 Required when using `spec.expose.router.gateway`.
 
 The Gateway can be in a different namespace than the NIMService resource.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.router.hostDomainName`
-
-</td>
-<td>
+<ParamField path="spec.expose.router.hostDomainName">
 
 Specifies the base domain name of the hostname matched by the router.
 Required when using `spec.expose.router`.
@@ -824,20 +587,11 @@ The Operator constructs the full hostname as: `<nimServiceName>.<namespace>.<hos
 If `hostDomainName: "example.com"`, NIMService name is `llama-3`, and namespace is `nim-service`,
 the generated hostname will be `llama-3.nim-service.example.com`.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.router.ingress`
-
-</td>
-<td>
+<ParamField path="spec.expose.router.ingress">
 
 Configures Ingress-based routing for the NIM service.
 When specified, the Operator creates a Kubernetes Ingress resource for the NIM microservice.
@@ -853,38 +607,20 @@ router:
 
 Refer to the ingress subfields below for configuration options.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.router.ingress.ingressClass`
-
-</td>
-<td>
+<ParamField path="spec.expose.router.ingress.ingressClass">
 
 Specifies the ingress class name to use for the created Kubernetes Ingress resource.
 Required when using `spec.expose.router.ingress`.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.router.ingress.tlsSecretName`
-
-</td>
-<td>
+<ParamField path="spec.expose.router.ingress.tlsSecretName">
 
 Specifies the name of a Kubernetes Secret containing TLS certificate and key for HTTPS termination.
 
@@ -892,130 +628,67 @@ The secret must be of type `kubernetes.io/tls` and contain `tls.crt` and `tls.ke
 
 When specified, the Operator configures the Ingress to terminate TLS for the generated hostname.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.service.annotations`
-
-</td>
-<td>
+<ParamField path="spec.expose.service.annotations">
 
 Specifies annotations to add to the Kubernetes Service resource that is created for the NIM microservice.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.service.labels`
-
-</td>
-<td>
+<ParamField path="spec.expose.service.labels">
 
 Specifies labels to add to the Kubernetes Service resource that is created for the NIM microservice.
 Operator-generated labels and values from `spec.labels` take precedence when the same key is also present in this field.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.service.grpcPort`
-
-</td>
-<td>
+<ParamField path="spec.expose.service.grpcPort">
 
 Specifies the Triton Inference Server gRPC service port number.
 Only use this port for non-LLM NIM microservice running a [Triton gRPC Inference Server](https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/customization_guide/inference_protocols.html#http-rest-and-grpc-protocols).
 
 Required when using Gateway API with `spec.expose.router.gateway.grpcRoutesEnabled: true`.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.service.metricsPort`
-
-</td>
-<td>
+<ParamField path="spec.expose.service.metricsPort">
 
 Specifies the Triton Inference Server metrics port number for a non-LLM NIM microservice.
 Only use this port for non-LLM NIM running a separate [Triton Inference Server](https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user_guide/metrics.html) metrics endpoint.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.service.name`
-
-</td>
-<td>
+<ParamField path="spec.expose.service.name">
 
 Specifies a custom name for the Kubernetes Service resource.
 When not specified, the service name defaults to the NIMService resource name.
 
 Use this field to override the default service naming convention.
 
-</td>
-<td>
+**Default** NIMService resource name
 
-NIMService resource name
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.service.port`
-
-</td>
-<td>
+<ParamField path="spec.expose.service.port">
 
 Specifies the main API serving port number for the NIM microservice.
 
-</td>
-<td>
+**Default** `8000`
 
-`8000`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.expose.service.type`
-
-</td>
-<td>
+<ParamField path="spec.expose.service.type">
 
 Specifies the Kubernetes service type to create for the NIM microservice.
 Valid values include:
@@ -1028,94 +701,47 @@ Valid values include:
 
 **Note**: When set to `LoadBalancer` and `spec.expose.router` is also configured, a warning is issued because this creates two entry points for the service.
 
-</td>
-<td>
+**Default** `ClusterIP`
 
-`ClusterIP`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
+### Proxy settings
 
-`spec.groupID`
+<ParamField path="spec.proxy.certConfigMap">
 
-</td>
-<td>
+Specifies the name of the ConfigMap with CA certs for your proxy server.
 
-Specifies the group for the pods.
-This value is used to set the security context of the pod in the `runAsGroup` and `fsGroup` fields.
+**Default** None
 
-</td>
-<td>
+</ParamField>
 
-`2000`
+<ParamField path="spec.proxy.httpProxy">
 
-</td>
-</tr>
-<tr>
-<td>
+Specifies the address of a proxy server that should be used for outbound HTTP requests.
 
-`spec.image`
+**Default** None
 
-</td>
-<td>
+</ParamField>
 
-Specifies repository, tag, pull policy, and pull secret for the container image.
+<ParamField path="spec.proxy.httpsProxy">
 
-</td>
-<td>
+Specifies the address of a proxy server that should be used for outbound HTTPS requests
 
-None
+**Default** None
 
-</td>
-</tr>
-<tr>
-<td>
+</ParamField>
 
-`spec.inferencePlatform`
+<ParamField path="spec.proxy.noProxy">
 
-</td>
-<td>
+Specifies a comma-separated list of domain names, IP addresses, or IP ranges for which proxying should be bypassed.
 
-Specifies the inference platform to use for deploying the NIM service.
-Valid values include `standalone` (default) and `kserve`.
-Use `standalone` to use traditional Kubernetes Deployment resources
-If you are deploying through KServe, set this field to `kserve`.
+**Default** None
 
-For more information about KServe integration, refer to [KServe Support on NIM Operator](/kserve).
+</ParamField>
 
-</td>
-<td>
+### Probes and metrics
 
-`standalone`
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.labels`
-
-</td>
-<td>
-
-Specifies user-supplied labels to add to resources that the Operator creates for the NIM service.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.livenessProbe`
-
-</td>
-<td>
+<ParamField path="spec.livenessProbe">
 
 Specifies the liveness probe configuration for the NIM Service.
 Liveness probes determine when to restart a container.
@@ -1135,20 +761,11 @@ To disable the probe entirely, set `spec.livenessProbe.enabled: false`.
 
 Refer to the [Kubernetes documentation on probes](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/) for detailed configuration options.
 
-</td>
-<td>
+**Default** Enabled by default with HTTP GET to `/v1/health/live`
 
-Enabled by default with HTTP GET to `/v1/health/live`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.readinessProbe`
-
-</td>
-<td>
+<ParamField path="spec.readinessProbe">
 
 Specifies the readiness probe configuration for the NIM Service.
 Readiness probes determine when a container is ready to accept traffic.
@@ -1168,20 +785,11 @@ To disable the probe entirely, set `spec.readinessProbe.enabled: false`.
 
 Refer to the [Kubernetes documentation on probes](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/) for detailed configuration options.
 
-</td>
-<td>
+**Default** Enabled by default with HTTP GET to `/v1/health/ready`
 
-Enabled by default with HTTP GET to `/v1/health/ready`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.startupProbe`
-
-</td>
-<td>
+<ParamField path="spec.startupProbe">
 
 Specifies the startup probe configuration for the NIM Service.
 Startup probes indicate when the application has started.
@@ -1202,58 +810,31 @@ To disable the probe entirely, set `spec.startupProbe.enabled: false`.
 
 Refer to the [Kubernetes documentation on probes](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/) for detailed configuration options.
 
-</td>
-<td>
+**Default** Enabled by default with HTTP GET to `/v1/health/ready`
 
-Enabled by default with HTTP GET to `/v1/health/ready`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.metrics.enabled`
-
-</td>
-<td>
+<ParamField path="spec.metrics.enabled">
 
 When set to `true`, the Operator configures a Prometheus service monitor for the service.
 Specify the service monitor specification in the `spec.metrics.serviceMonitor` field.
 
-</td>
-<td>
+**Default** `false`
 
-`false`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.metrics.serviceMonitor`
-
-</td>
-<td>
+<ParamField path="spec.metrics.serviceMonitor">
 
 Specifies the configuration for the Prometheus ServiceMonitor resource.
 The ServiceMonitor is a custom resource provided by the Prometheus Operator that specifies how to scrape metrics from the NIM service.
 
 Refer to [NVIDIA NIM Operator Observability](/observability) for more information on configuring metrics collection.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.metrics.serviceMonitor.additionalLabels`
-
-</td>
-<td>
+<ParamField path="spec.metrics.serviceMonitor.additionalLabels">
 
 Specifies additional labels to add to the ServiceMonitor resource.
 These labels are commonly used to help Prometheus discover the ServiceMonitor.
@@ -1266,110 +847,58 @@ serviceMonitor:
     release: kube-prometheus-stack
 ```
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.metrics.serviceMonitor.annotations`
-
-</td>
-<td>
+<ParamField path="spec.metrics.serviceMonitor.annotations">
 
 Specifies annotations to add to the ServiceMonitor resource.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.metrics.serviceMonitor.interval`
-
-</td>
-<td>
+<ParamField path="spec.metrics.serviceMonitor.interval">
 
 Specifies the interval at which Prometheus scrapes metrics from the service.
 Use duration format such as `30s`, `1m`, or `5m`.
 
-</td>
-<td>
+**Default** Prometheus default (typically `30s`)
 
-Prometheus default (typically `30s`)
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.metrics.serviceMonitor.scrapeTimeout`
-
-</td>
-<td>
+<ParamField path="spec.metrics.serviceMonitor.scrapeTimeout">
 
 Specifies the timeout duration for a scrape request.
 Use duration format such as `10s`, `30s`, or `1m`.
 The timeout should be shorter than the scrape interval.
 
-</td>
-<td>
+**Default** Prometheus default (typically `10s`)
 
-Prometheus default (typically `10s`)
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
+### Replicas and multi-node deployment
 
-`spec.multiNode`
-
-</td>
-<td>
+<ParamField path="spec.multiNode">
 
 NimServiceMultiNodeConfig defines the configuration for multi-node NIMService.
 
 Refer to [Multi-Node NIM Deployment](/multi-node) for more information.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.multiNode.backendType`
-
-</td>
-<td>
+<ParamField path="spec.multiNode.backendType">
 
 BackendType specifies the backend type for the multi-node NIMService. Currently only LWS is supported.
 
-</td>
-<td>
+**Default** lws
 
-lws
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.multiNode.parallelism` (required)
-
-</td>
-<td>
+<ParamField path="spec.multiNode.parallelism" required={true}>
 
 Specifies the parallelism strategy for multi-node NIM deployments.
 This field is required when deploying a NIM across multiple nodes.
@@ -1382,291 +911,79 @@ Configure the following subfields to define the parallelism topology:
 
 Refer to [Multi-Node NIM Deployment](/multi-node) for detailed configuration examples.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.multiNode.parallelism.pipeline`
-
-</td>
-<td>
+<ParamField path="spec.multiNode.parallelism.pipeline">
 
 Specifies the pipeline parallelism size for the multi-node NIM deployment.
 Pipeline parallelism splits the model across multiple pipeline stages, where each stage processes different layers of the model.
 
 This determines how many pipeline stages the model is split into.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.multiNode.parallelism.tensor`
-
-</td>
-<td>
+<ParamField path="spec.multiNode.parallelism.tensor">
 
 Specifies the tensor parallelism size for the multi-node NIM deployment.
 Tensor parallelism splits individual model layers across multiple GPUs within each pipeline stage.
 
 This determines how many GPUs are used per pipeline stage.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.multiNode.mpi`
-
-</td>
-<td>
+<ParamField path="spec.multiNode.mpi">
 
 MPI config for NIMService using LeaderWorkerSet.
 Use this for NIM versions before 2.0.
 Mutually exclusive with `spec.multiNode.ray`.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.multiNode.mpi.mpiStartTimeout`
-
-</td>
-<td>
+<ParamField path="spec.multiNode.mpi.mpiStartTimeout">
 
 Specifies the timeout in seconds for starting the MPI cluster.
 The Operator waits up to this duration for all nodes in the multi-node cluster to initialize and establish communication via MPI before failing the deployment.
 
-</td>
-<td>
+**Default** `300`
 
-`300`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.multiNode.ray`
-
-</td>
-<td>
+<ParamField path="spec.multiNode.ray">
 
 Ray config for NIMService using LeaderWorkerSet.
 Use this for NIM version 2.0 and later, which use Ray for cluster formation.
 Mutually exclusive with `spec.multiNode.mpi`.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.multiNode.ray.rayPort`
-
-</td>
-<td>
+<ParamField path="spec.multiNode.ray.rayPort">
 
 Specifies the port for the Ray cluster head.
 Must be in the range `1`-`65535`.
 
-</td>
-<td>
+**Default** `6379`
 
-`6379`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.nodeSelector`
-
-</td>
-<td>
-
-Specifies node selector labels to schedule the service.
-
-</td>
-<td>
-
-None, `{}`
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.priorityClassName`
-
-</td>
-<td>
-
-Specifies the name of an existing, cluster-scoped Kubernetes `PriorityClass` to assign to pods that the `NIMService` creates.
-The field applies to standalone, multi-node, and KServe deployments.
-For serverless KServe deployments, enable the Knative `kubernetes.podspec-priorityclassname` feature flag.
-Refer to [KServe Deployment Modes Comparison](/kserve#kserve-deployment-modes-comparison) for details.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.proxy.certConfigMap`
-
-</td>
-<td>
-
-Specifies the name of the ConfigMap with CA certs for your proxy server.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.proxy.httpProxy`
-
-</td>
-<td>
-
-Specifies the address of a proxy server that should be used for outbound HTTP requests.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.proxy.httpsProxy`
-
-</td>
-<td>
-
-Specifies the address of a proxy server that should be used for outbound HTTPS requests
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.proxy.noProxy`
-
-</td>
-<td>
-
-Specifies a comma-separated list of domain names, IP addresses, or IP ranges for which proxying should be bypassed.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.resources`
-
-</td>
-<td>
-
-Specifies the resource requirements for the pods.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.replicas`
-
-</td>
-<td>
+<ParamField path="spec.replicas">
 
 Specifies the desired number of pods in the replica set for the NIM microservice.
 
-</td>
-<td>
+**Default** `1`
 
-`1`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.runtimeClassName`
-
-</td>
-<td>
-
-Specifies the underlying container runtime class name to be used for running NIM with NVIDIA GPUs allocated.
-If not set, the default `nvidia` runtime class is assigned automatically. This runtime class is created by the NVIDIA GPU Operator.
-
-</td>
-<td>
-
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.scale.enabled`
-
-</td>
-<td>
+<ParamField path="spec.scale.enabled">
 
 When set to `true`, the Operator creates a Kubernetes horizontal pod autoscaler for the NIM microservice.
 Specify the HPA specification in the `spec.scale.hpa` field.
@@ -1679,20 +996,13 @@ You can specify up to five metrics in `metrics`.
 Scaling to zero requires the Kubernetes `HPAScaleToZero` feature gate.
 Refer to [Scaling a NIM Service to Zero](#scaling-a-nim-service-to-zero).
 
-</td>
-<td>
+**Default** `false`
 
-`false`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
+### Storage
 
-`spec.storage.nimCache`
-
-</td>
-<td>
+<ParamField path="spec.storage.nimCache">
 
 Specifies the name of the NIM cache that has the cached model profiles for the NIM microservice.
 Specify values for the `name` subfield and optionally, the `profile` subfield.
@@ -1700,40 +1010,22 @@ This field has precedence over the `spec.storage.pvc` field.
 Refer to [Displaying Cached Model Profiles](/cache#displaying-cached-model-profiles) for details on viewing available models profile names in a NIM cache.
 Supported profiles for Multi-LLM NIM are `trtllm`, `sglang`, and `vllm`.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.storage.hostPath`
-
-</td>
-<td>
+<ParamField path="spec.storage.hostPath">
 
 HostPath is the host path volume for caching NIM microservices.
 Make sure the existing target directory has appropriate read/write permissions (typically `chmod 777`) before deployment to avoid caching failures.
 For Openshift, the host folder needs additional permission `sudo chcon -Rt container_file_t ${host_folder}`.
 Permission-related errors will be reported in the NIM Service status and pod events.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.storage.pvc`
-
-</td>
-<td>
+<ParamField path="spec.storage.pvc">
 
 If you did not create a NIM cache resource to download and cache your model, you can specify this field to download model profiles.
 This field has the following subfields: `annotations`, `create`, `name`, `size`, `storageClass`, `volumeAccessMode`, and `subPath`.
@@ -1741,20 +1033,11 @@ This field has the following subfields: `annotations`, `create`, `name`, `size`,
 To have the Operator create a PVC for the model profiles, specify `pvc.create: true`.
 Refer to [Example: Create a PVC Instead of Using a NIM Cache](#example-create-a-pvc-instead-of-using-a-nim-cache).
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.storage.emptyDir`
-
-</td>
-<td>
+<ParamField path="spec.storage.emptyDir">
 
 Specifies ephemeral storage using an [emptyDir](https://kubernetes.io/docs/concepts/storage/volumes/#emptydir) volume for the NIM microservice.
 This enables fast temporary storage for testing, demos, or stateless workloads without requiring persistent volume claims.
@@ -1762,122 +1045,35 @@ This enables fast temporary storage for testing, demos, or stateless workloads w
 Data is not retained after pod restarts.
 This storage type is intended for temporary workloads only and should not be used for production deployments requiring data persistence.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.storage.emptyDir.sizeLimit`
-
-</td>
-<td>
+<ParamField path="spec.storage.emptyDir.sizeLimit">
 
 Specifies the size limit for the emptyDir volume.
 If not specified, the emptyDir volume is created with no size limit.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.storage.readOnly`
-
-</td>
-<td>
+<ParamField path="spec.storage.readOnly">
 
 When set to `true`, the Operator mounts the PVC from either the `pvc` or `nimCache` specification as read-only.
 
-</td>
-<td>
+**Default** `false`
 
-`false`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.storage.sharedMemorySizeLimit`
-
-</td>
-<td>
+<ParamField path="spec.storage.sharedMemorySizeLimit">
 
 Specifies the max size of the shared memory volume ([emptyDir](https://kubernetes.io/docs/concepts/storage/volumes/#emptydir)) used by NIM for fast model runtime read and write operations.
 If not specified, the NIM Operator will create an emptyDir with no limit.
 
-</td>
-<td>
+**Default** None
 
-None
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.schedulerName`
-
-</td>
-<td>
-
-Specifies the custom scheduler to use for NIM deployments.
-If no scheduler is specified, then your configured default scheduler is used.
-This could be the Kubernetes `default-scheduler`, or a custom default scheduler, for example if you have [configured Run:ai as the default scheduler](https://docs.run.ai/v2.18/admin/config/default-scheduler/) for the NIM Operator namespace.
-
-</td>
-<td>
-
-Kubernetes default scheduler.
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.tolerations`
-
-</td>
-<td>
-
-Specifies the tolerations for the pods.
-
-</td>
-<td>
-
-None, `[]`
-
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.userID`
-
-</td>
-<td>
-
-Specifies the user ID for the pod.
-This value is used to set the security context of the pod in the `runAsUser` fields.
-
-</td>
-<td>
-
-`1000`
-
-</td>
-</tr>
-</tbody>
-</table>
+</ParamField>
 
 ## Prerequisites
 

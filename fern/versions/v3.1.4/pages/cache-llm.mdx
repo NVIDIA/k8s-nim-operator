@@ -80,72 +80,27 @@ For more information on NIM profiles and their model storage requirements, refer
 
 </Note>
 
-Refer to the following table for information about fields for NVIDIA NGC Catalog as a NIM Cache Source:
+These fields configure NVIDIA NGC Catalog as a NIM Cache source.
 
-<table>
-<thead>
-<tr>
-<th>
-
-Field
-
-</th>
-<th>
-
-Description
-
-</th>
-<th>
-
-Default Value
-
-</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>
-
-`spec.source.ngc.model`
-
-</td>
-<td>
+<ParamField path="spec.source.ngc.model">
 
 Specifies an object of filtering information for the LLM-Specific model and profile you want to cache.
 If you want to cache a Multi-LLM model, use `spec.source.ngc.modelEndpoint` instead.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.source.ngc.model.buildable`
-
-</td>
-<td>
+<ParamField path="spec.source.ngc.model.buildable">
 
 When set to `true`, specifies to cache a model profile that can be optimized with an
 NVIDIA engine for any GPUs. This can be used in conjunction with [NIM Build](/nim-build) to cache built models.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.source.ngc.model.engine`
-
-</td>
-<td>
+<ParamField path="spec.source.ngc.model.engine">
 
 Specifies a model caching constraint based on the engine.
 Common values are as follows:
@@ -163,20 +118,11 @@ Refer to the microservice documentation for the latest information.
 
 By default, the caching job matches model profiles for all engines.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.source.ngc.model.gpus`
-
-</td>
-<td>
+<ParamField path="spec.source.ngc.model.gpus">
 
 Specifies a list of model caching constraints to use the specified GPU model, by PCI ID or product name.
 
@@ -216,58 +162,31 @@ The product name, such as `h100`, `a100`, or `l40s` must match the model profile
 command in the *NVIDIA NIM for LLMs* documentation.
 The value is not case-sensitive.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.source.ngc.model.lora`
-
-</td>
-<td>
+<ParamField path="spec.source.ngc.model.lora">
 
 When set to `true`, specifies to cache a model profile that is compatible with LoRA.
 
 Refer to [LoRA Models and Adapters](#lora-models-and-adapters) for more information.
 
-</td>
-<td>
+**Default** `false`
 
-`false`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.source.ngc.model.precision`
-
-</td>
-<td>
+<ParamField path="spec.source.ngc.model.precision">
 
 Specifies the model profile quantization to match.
 Common values are `fp16`, `bf16`, and `fp8`.
 Like the GPU product name field, the value must match the model profile, such as shown in the `list-model-profiles` command.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.source.ngc.model.profiles`
-
-</td>
-<td>
+<ParamField path="spec.source.ngc.model.profiles">
 
 Specifies an array of model profiles to cache.
 
@@ -292,88 +211,46 @@ command.
 You can specify `all` to download all model profiles.
 Use the `all` parameter with care as some models have many profiles that may take several minutes to download and a large amount of storage space to cache.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.source.ngc.model.qosProfile`
-
-</td>
-<td>
+<ParamField path="spec.source.ngc.model.qosProfile">
 
 Specifies the model profile quality of service to match.
 Values are `latency` or `throughput`.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.source.ngc.model.tensorParallelism`
-
-</td>
-<td>
+<ParamField path="spec.source.ngc.model.tensorParallelism">
 
 Specifies the model profile tensor parallelism to match.
 The node that runs the NIM microservice and serves the model must have at least the specified number of GPUs.
 Common values are `"1"`, `"2"`, and `"4"`.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.source.ngc.modelPuller`
-
-</td>
-<td>
+<ParamField path="spec.source.ngc.modelPuller">
 
 Specifies the container image that can cache model profiles.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.source.ngc.modelEndpoint`
-
-</td>
-<td>
+<ParamField path="spec.source.ngc.modelEndpoint">
 
 Specifies the endpoint of the Multi-LLM model you want to cache.
 Note that you cannot specify a model endpoint and a model in a NIM cache.
 If you want to cache a LLM-Specific model, use `spec.source.ngc.model` instead.
 
-</td>
-<td>
+**Default** None
 
-None
-
-</td>
-</tr>
-</tbody>
-</table>
+</ParamField>
 
 You can then create a NIM Service using the NIM Cache.
 The following shows a [sample manifest](https://github.com/NVIDIA/k8s-nim-operator/blob/release-3.0/config/samples/nim/serving/standalone/basic/llm.yaml) of a NIM Service custom resource using the above NIM Cache:
@@ -396,7 +273,7 @@ using the instructions at the *JFrog Help Center*.
 using the instructions at the *JFrog Help Center*.
 Setup a NIM Model Client to get your API Keys and set NGC Override values for JFrog.
 
-1. Use your JFrog API key and [create Image Pull Secrets](https://docs.nvidia.com/nim-operator/latest/image-pull-secrets.html).
+1. Use your JFrog API key and [create Image Pull Secrets](/image-pull-secrets).
 
 1. Create a NIM Cache with your JFrog Artifactory details.
 
@@ -674,157 +551,70 @@ The following NIM Cache custom resource shows a [sample manifest](https://github
 If you want to cache a dataset, use `spec.source.hf.datasetName: "dataset-name"` instead of `spec.source.hf.modelName`.
 A cache can only be configured to pull a model or a dataset, not both.
 
-Refer to the following table for information about NIM Cache fields pertaining to Hugging Face Hub as a NIM Cache source:
+These fields configure Hugging Face Hub as a NIM Cache source.
 
-<table>
-<thead>
-<tr>
-<th>
-
-Field
-
-</th>
-<th>
-
-Description
-
-</th>
-<th>
-
-Default Value
-
-</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>
-
-`spec.source.hf.authSecret` (required)
-
-</td>
-<td>
+<ParamField path="spec.source.hf.authSecret" required={true}>
 
 Specifies the name of the secret containing your “HF_TOKEN” token.
 Required if you are using Hugging Face Hub as a source of your model or dataset.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.source.hf.datasetName` (required)
-
-</td>
-<td>
+<ParamField path="spec.source.hf.datasetName" required={true}>
 
 Specifies the name of the dataset from HuggingFace.
 Required if you are using Hugging Face Hub as a source of your dataset.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.source.hf.endpoint` (required)
-
-</td>
-<td>
+<ParamField path="spec.source.hf.endpoint" required={true}>
 
 Specifies the HuggingFace endpoint.
 Required if you are using Hugging Face Hub as a source of your model or dataset.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.source.hf.modelName`
-
-</td>
-<td>
+<ParamField path="spec.source.hf.modelName">
 
 Specifies the name of the model you want to use from HuggingFace.
 Required if you are using Hugging Face Hub as a source of your model.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.source.hf.modelPuller`
-
-</td>
-<td>
+<ParamField path="spec.source.hf.modelPuller">
 
 Specifies the containerized huggingface-cli image to pull the data.
 Required if you are using Hugging Face Hub as a source of your model or dataset.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.source.hf.namespace`
-
-</td>
-<td>
+<ParamField path="spec.source.hf.namespace">
 
 Specifies the namespace in the Hugging Face Hub.
 Required if you are using Hugging Face Hub as a source of your model or dataset.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`spec.source.hf.pullSecret`
-
-</td>
-<td>
+<ParamField path="spec.source.hf.pullSecret">
 
 Specifies the name of the image pull secret for the modelPuller image.
 Required if you are using Hugging Face Hub as a source of your model or dataset.
 
-</td>
-<td>
+**Default** None
 
-None
-
-</td>
-</tr>
-</tbody>
-</table>
+</ParamField>
 
 You can then create a NIM Service using the NIM Cache.
 The following shows a [sample manifest](https://github.com/NVIDIA/k8s-nim-operator/blob/release-3.0/config/samples/nim/serving/standalone/basic/multi-llm.yaml) of a NIM Service custom resource using the above NIM Cache:

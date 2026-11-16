@@ -27,14 +27,14 @@ The NIM Operator requires that the GPU Operator be installed on your cluster.
 Default installation steps are listed below.
 For more information or to adjust the configuration, refer to [Installing the NVIDIA GPU Operator](https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/getting-started.html) in the NVIDIA GPU Operator documentation.
 
-   1.    Add the Helm repository for NVIDIA:
+   1. Add the Helm repository for NVIDIA:
 
       ```console
       $ helm repo add nvidia https://helm.ngc.nvidia.com/nvidia \
          && helm repo update
       ```
 
-   1.    Install the GPU Operator:
+   1. Install the GPU Operator:
 
       ```console
       $ helm install --wait --generate-name \
@@ -69,7 +69,7 @@ Use the following steps to install the NVIDIA NIM Operator on your Kubernetes cl
 1. Install the Operator:
 
    ```console
-   $ helm upgrade --install nim-operator nvidia/k8s-nim-operator -n nim-operator --version=3.1.3
+   $ helm upgrade --install nim-operator nvidia/k8s-nim-operator -n nim-operator --version=${NIM_OPERATOR_VERSION}
    ```
 
 1. Optionally, confirm the controller pod is running:

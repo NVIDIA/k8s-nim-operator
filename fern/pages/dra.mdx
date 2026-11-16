@@ -169,51 +169,17 @@ Auto-generate only supports ResourceClaimTemplate.
 
 The following NIMService `spec.draResources.claimCreationSpec` fields can be configured to auto-generate a ResourceClaimTemplate:
 
-<table>
-<thead>
-<tr>
-<th>
+##### Attribute selectors
 
-Field
-
-</th>
-<th>
-
-Description
-
-</th>
-<th>
-
-Default Value
-
-</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>
-
-`.devices.attributeSelectors`
-
-</td>
-<td>
+<ParamField path=".devices.attributeSelectors">
 
 Defines the criteria that must be satisfied by the device attributes of a device.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`.devices.attributeSelectors.key`
-
-</td>
-<td>
+<ParamField path=".devices.attributeSelectors.key">
 
 Specifies the name of the device attribute.
 This is either a qualified name or a simple name.
@@ -222,20 +188,11 @@ If it is a simple name, then it is assumed to be prefixed with the DRA driver na
 For example, “gpu.nvidia.com/productName” is equivalent to “productName” if the driver name is “gpu.nvidia.com”.
 Otherwise they are treated as 2 different attributes.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`.devices.attributeSelectors.op`
-
-</td>
-<td>
+<ParamField path=".devices.attributeSelectors.op">
 
 Specifies the operator to use for comparing the device attribute value. Supported operators are:
 
@@ -251,20 +208,11 @@ Specifies the operator to use for comparing the device attribute value. Supporte
 
 - *LessThanOrEqual*: The device attribute value must be less than or equal to the value specified in the selector.
 
-</td>
-<td>
+**Default** `Equal`
 
-`Equal`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`.devices.attributeSelectors.value` (required)
-
-</td>
-<td>
+<ParamField path=".devices.attributeSelectors.value" required={true}>
 
 Specifies the value to compare against the device attribute.
 
@@ -272,37 +220,21 @@ Set exactly one of `boolValue`, `intValue`, `stringValue`, or `versionValue`.
 In releases after v3.1.2, the CRD rejects an attribute selector that omits `value`,
 and the NIM Service reports `attributeSelectors[N].value: value is required` in its status.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
+##### Capacity selectors
 
-`.devices.capacitySelectors`
-
-</td>
-<td>
+<ParamField path=".devices.capacitySelectors">
 
 Defines the criteria that must be satisfied by the device capacity of a device.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`.devices.capacitySelectors.key`
-
-</td>
-<td>
+<ParamField path=".devices.capacitySelectors.key">
 
 Specifies the name of the resource.
 This is either a qualified name or a simple name.
@@ -311,20 +243,11 @@ If it is a simple name, then it is assumed to be prefixed with the DRA driver na
 For example, “gpu.nvidia.com/memory” is equivalent to “memory” if the driver name is “gpu.nvidia.com”.
 Otherwise they are treated as 2 different attributes.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`.devices.capacitySelectors.op`
-
-</td>
-<td>
+<ParamField path=".devices.capacitySelectors.op">
 
 Specifies the operator to use for comparing against the device capacity.
 Supported operators are:
@@ -341,121 +264,63 @@ Supported operators are:
 
 - *LessThanOrEqual*: The resource quantity value must be less than or equal to the value specified in the selector.
 
-</td>
-<td>
+**Default** `Equal`
 
-`Equal`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`.devices.capacitySelectors.value`
-
-</td>
-<td>
+<ParamField path=".devices.capacitySelectors.value">
 
 Specifies the resource quantity to compare against.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
+##### Device requests
 
-`.devices.celExpressions`
-
-</td>
-<td>
+<ParamField path=".devices.celExpressions">
 
 Specifies a list of CEL expressions that must be satisfied by the DRA device.
 
-</td>
-<td>
+**Default** None
 
-None
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`.devices.count`
-
-</td>
-<td>
+<ParamField path=".devices.count">
 
 Specifies the number of devices to request.
 
-</td>
-<td>
+**Default** `1`
 
-`1`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`.devices.deviceClassName`
-
-</td>
-<td>
+<ParamField path=".devices.deviceClassName">
 
 Specifies the DeviceClass to inherit configuration and selectors from.
 
-</td>
-<td>
+**Default** `gpu.nvidia.com`
 
-`gpu.nvidia.com`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`.devices.driverName`
-
-</td>
-<td>
+<ParamField path=".devices.driverName">
 
 Specifies the name of the DRA driver providing the capacity information.
 
 Must be a DNS subdomain.
 
-</td>
-<td>
+**Default** `gpu.nvidia.com`
 
-`gpu.nvidia.com`
+</ParamField>
 
-</td>
-</tr>
-<tr>
-<td>
-
-`.devices.name` (required)
-
-</td>
-<td>
+<ParamField path=".devices.name" required={true}>
 
 Specifies the name of the device request to use in the generated claim spec.
 
 Must be a valid DNS_LABEL.
 
-</td>
-<td>
+**Default** None
 
-None
-
-</td>
-</tr>
-</tbody>
-</table>
+</ParamField>
 
 **Create a NIM Service**
 
