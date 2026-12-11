@@ -229,6 +229,13 @@ sync-crds: manifests
 	cp $(PROJECT_DIR)/config/crd/bases/* deployments/helm/k8s-nim-operator/crds
 	cp $(PROJECT_DIR)/config/crd/bases/* bundle/manifests
 
+##@ Documentation
+
+.PHONY: docs-release
+docs-release: ## Copy the Dev docs to a new release version, such as DOCS_VERSION=3.2.0.
+	@test -n "$(DOCS_VERSION)" || { echo "Set DOCS_VERSION, such as make docs-release DOCS_VERSION=3.2.0." >&2; exit 1; }
+	$(GO_CMD) run ./hack/docs-release -version "$(DOCS_VERSION)"
+
 ##@ Dependencies
 
 ## Location to install dependencies to
