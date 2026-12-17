@@ -3,8 +3,19 @@ instances:
   custom-domain: docs.nvidia.com/nim-operator
   multi-source: true
 title: NVIDIA NIM Operator
-# Dev-only: preserve numbered-release pages and routes.
 redirects:
+  # Legacy Latest URLs follow the default release without pinning its version.
+  - source: /nim-operator/latest/index.html
+    destination: /nim-operator/
+  - source: /nim-operator/latest/:path*/index.html
+    destination: /nim-operator/:path*
+  - source: /nim-operator/latest/:path*.html
+    destination: /nim-operator/:path*
+  - source: /nim-operator/latest
+    destination: /nim-operator/
+  - source: /nim-operator/latest/:path*
+    destination: /nim-operator/:path*
+  # Dev-only: preserve numbered-release pages and routes.
   - source: /nim-operator/dev/nemo-prerequisites
     destination: /nim-operator/dev/release-notes
   - source: /nim-operator/dev/deploy-nemo-microservices
