@@ -4,6 +4,7 @@ metadata:
   name: nim-operator-certified.v0.0.0-main
   namespace: placeholder
   labels:
+    operatorframework.io/arch.arm64: supported
     operatorframework.io/arch.amd64: supported
   annotations:
     features.operators.openshift.io/disconnected: "true"
@@ -28,7 +29,7 @@ metadata:
           "spec": {
             "source": {
               "ngc": {
-                "modelPuller": "nvcr.io/nim/meta/llama-3.1-8b-instruct@sha256:088a7f400286291e9c1512e326596f4caedd2ed7aa30b909d78cbd3727b55ee8",
+                "modelPuller": "nvcr.io/nim/meta/llama-3.1-8b-instruct@sha256:b23f2d2e0f4b7d83642f8d7f1d67e4379119d367e2f85bf1ec1f7ce96c06a284",
                 "pullSecret": "ngc-secret",
                 "authSecret": "ngc-api-secret",
                 "model": {
@@ -205,7 +206,7 @@ metadata:
             },
             "image": {
               "repository": "nvcr.io/nvidia/nemo-microservices/customizer-api",
-              "tag": "25.06",
+              "tag": "25.08",
               "pullPolicy": "IfNotPresent",
               "pullSecrets": ["ngc-secret"]
             },
@@ -219,10 +220,10 @@ metadata:
               "endpoint": "http://mlflow-tracking.nemo.svc.cluster.local:80"
             },
             "nemoDatastoreTools": {
-              "image": "nvcr.io/nvidia/nemo-microservices/nds-v2-huggingface-cli:25.06"
+              "image": "nvcr.io/nvidia/nemo-microservices/nds-v2-huggingface-cli@sha256:37c26d32504c90963d800511706f982627b972ad176b656ebbcd56fc5dd01f50"
             },
             "modelDownloadJobs": {
-              "image": "nvcr.io/nvidia/nemo-microservices/customizer-api:25.06",
+              "image": "nvcr.io/nvidia/nemo-microservices/customizer-api@sha256:aa5bab56166f8bd1bb7af0d06c653fdf8b0fa8c8b95afa38239da3eb6d140487",
               "ngcAPISecret": {
                 "name": "ngc-api-secret",
                 "key": "NGC_API_KEY"
@@ -337,15 +338,15 @@ metadata:
           },
           "spec": {
             "evaluationImages": {
-              "bigcodeEvalHarness": "nvcr.io/nvidia/nemo-microservices/eval-tool-benchmark-bigcode:0.12.21",
-              "lmEvalHarness": "nvcr.io/nvidia/nemo-microservices/eval-tool-benchmark-lm-eval-harness:0.12.21",
-              "similarityMetrics": "nvcr.io/nvidia/nemo-microservices/eval-tool-benchmark-custom-eval:0.12.21",
-              "llmAsJudge": "nvcr.io/nvidia/nemo-microservices/eval-tool-benchmark-llm-as-a-judge:0.12.21",
-              "mtBench": "nvcr.io/nvidia/nemo-microservices/eval-tool-benchmark-llm-as-a-judge:0.12.21",
-              "retriever": "nvcr.io/nvidia/nemo-microservices/eval-tool-benchmark-retriever:0.12.21",
-              "rag": "nvcr.io/nvidia/nemo-microservices/eval-tool-benchmark-rag:0.12.21",
-              "bfcl": "nvcr.io/nvidia/nemo-microservices/eval-factory-benchmark-bfcl:25.6.1",
-              "agenticEval": "nvcr.io/nvidia/nemo-microservices/eval-factory-benchmark-agentic-eval:25.6.1"
+              "bigcodeEvalHarness": "",
+              "lmEvalHarness": "",
+              "similarityMetrics": "",
+              "llmAsJudge": "",
+              "mtBench": "",
+              "retriever": "",
+              "rag": "",
+              "bfcl": "",
+              "agenticEval": ""
             },
             "image": {
               "repository": "nvcr.io/nvidia/nemo-microservices/evaluator",
@@ -527,7 +528,7 @@ spec:
 
   maturity: stable
   version: 0.0.0-main
-  replaces: 'nim-operator-certified.v2.0.1'
+  replaces: 'nim-operator-certified.v3.1.3'
   skips: []
   minKubeVersion: 1.26.0
   keywords: []
@@ -550,25 +551,13 @@ spec:
       mediatype: image/png
   relatedImages:
     - name: nim-operator-image
-      image: nvcr.io/nvidia/cloud-native/k8s-nim-operator@sha256:876620620fc31d171021c15fc67606ef9f47fab80e734d46af0af328de8da7fb
+      image: nvcr.io/nvidia/cloud-native/k8s-nim-operator@sha256:3f84870acea8af063573898e6e2496379cc11c9e63046c073b1f8a6dc348f209
     - name: test-nim-image
-      image: nvcr.io/nim/meta/llama-3.1-8b-instruct@sha256:088a7f400286291e9c1512e326596f4caedd2ed7aa30b909d78cbd3727b55ee8
-    - name: bigcode-eval-harness
-      image: nvcr.io/nvidia/nemo-microservices/eval-tool-benchmark-bigcode@sha256:b802c5344bc2ca4fd100be555e647ba5be0c7a852b5e5f371037f4faeb12217d
-    - name: lm-eval-harness
-      image: nvcr.io/nvidia/nemo-microservices/eval-tool-benchmark-lm-eval-harness@sha256:1b6514520ca6af26de70dbd269d89d27559cc6520c43f87bacf9a501d0ae7a2f
-    - name: similarity-metrics
-      image: nvcr.io/nvidia/nemo-microservices/eval-tool-benchmark-custom-eval@sha256:5bf3dc569d6318be24fe88bc5527a46541e28378cdd14699284c41b27c9ca597
-    - name: llm-as-judge
-      image: nvcr.io/nvidia/nemo-microservices/eval-tool-benchmark-llm-as-a-judge@sha256:1ee1808bd690435c5ea50c9ceb7bfe9c1cf1f1bec584069d89ddafdf141687a4
-    - name: retriever-benchmark
-      image: nvcr.io/nvidia/nemo-microservices/eval-tool-benchmark-retriever@sha256:442cbd23cf6a0cb656ce8a817bae9886aec991343d3cfff5bcb0c0bae7cc0a9e
-    - name: rag-benchmark
-      image: nvcr.io/nvidia/nemo-microservices/eval-tool-benchmark-rag@sha256:fb095172dc9cc831fab48b28934b8e527af3bd092109997df9f189d5eeddb6a0
+      image: nvcr.io/nim/meta/llama-3.1-8b-instruct@sha256:b23f2d2e0f4b7d83642f8d7f1d67e4379119d367e2f85bf1ec1f7ce96c06a284
     - name: nemo-datastore-tools
-      image: nvcr.io/nvidia/nemo-microservices/nds-v2-huggingface-cli@sha256:f3119e9b1555f106968b8594bebd344d6e97381728a75df900a52c7e328d721e
+      image: nvcr.io/nvidia/nemo-microservices/nds-v2-huggingface-cli@sha256:37c26d32504c90963d800511706f982627b972ad176b656ebbcd56fc5dd01f50
     - name: model-download-jobs
-      image: nvcr.io/nvidia/nemo-microservices/customizer-api@sha256:1c896fbd865eeac2eab88d784f67522dc61f811efe58d48ae95de9f6251640a5
+      image: nvcr.io/nvidia/nemo-microservices/customizer-api@sha256:aa5bab56166f8bd1bb7af0d06c653fdf8b0fa8c8b95afa38239da3eb6d140487
   customresourcedefinitions:
     owned:
       - name: nimcaches.apps.nvidia.com
@@ -1452,7 +1441,7 @@ spec:
                             apiVersion: v1
                             fieldPath: metadata.namespace
                       - name: ENABLE_WEBHOOKS
-                        value: "true"
+                        value: "false"
                     image: 'ghcr.io/nvidia/k8s-nim-operator:main'
                     imagePullPolicy: Always
                     livenessProbe:
@@ -1526,7 +1515,7 @@ spec:
     containerPort: 9443
     targetPort: 9443          
     deploymentName: k8s-nim-operator
-    failurePolicy: Fail
+    failurePolicy: Ignore
     generateName: vnimcache-v1alpha1.kb.io
     rules:
       - apiGroups:
@@ -1546,7 +1535,7 @@ spec:
     containerPort: 9443  
     targetPort: 9443 
     deploymentName: k8s-nim-operator
-    failurePolicy: Fail
+    failurePolicy: Ignore
     generateName: vnimservice-v1alpha1.kb.io
     rules:
       - apiGroups:
