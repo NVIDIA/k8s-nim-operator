@@ -204,13 +204,16 @@ jobs:
         id: extract_branch
         run: |
           BRANCH_NAME=${GITHUB_REF#refs/heads/}
-          echo "BRANCH_NAME=$BRANCH_NAME" >> $GITHUB_ENV
+          echo "BRANCH_NAME=$BRANCH_NAME" >> "$GITHUB_ENV"
 
           BRANCH="bundle-latest"
+          OPERATOR_IMAGE_TAG="$COMMIT_SHORT_SHA"
           if [[ "$BRANCH_NAME" == "main" || "$BRANCH_NAME" == "release-"* ]]; then
             BRANCH="bundle-latest-${BRANCH_NAME}"
+            OPERATOR_IMAGE_TAG="$BRANCH_NAME"
           fi
-          echo "BRANCH=$BRANCH" >> $GITHUB_ENV
+          echo "BRANCH=$BRANCH" >> "$GITHUB_ENV"
+          echo "OPERATOR_IMAGE_TAG=$OPERATOR_IMAGE_TAG" >> "$GITHUB_ENV"
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v4
       - name: Set up Docker Buildx
@@ -224,7 +227,7 @@ jobs:
       - name: Build image
         env:
           BUNDLE_IMAGE_NAME: ghcr.io/nvidia/k8s-nim-operator
-          BUNDLE_IMAGE: ghcr.io/nvidia/k8s-nim-operator:${{ env.BRANCH_NAME }}
+          BUNDLE_IMAGE: ghcr.io/nvidia/k8s-nim-operator:${{ env.OPERATOR_IMAGE_TAG }}
           VERSION: '' # Until we cut a release, Version will be null
         run: |
           sed -i "s|ghcr.io/nvidia/k8s-nim-operator:main|${BUNDLE_IMAGE}|g" bundle/manifests/k8s-nim-operator.clusterserviceversion.yaml
